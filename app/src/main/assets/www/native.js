@@ -12,6 +12,7 @@
 
   // Bouton retour d'Android : ferme ce qui est ouvert, sinon remonte d'un écran.
   window.tempoBack=function(){
+    if(on('artV')){$('artCancel').click();return true}
     if(on('cSheet')){$('cSheet').classList.remove('on');return true}
     if(on('sheet')){$('mClose').click();return true}
     if(on('vOrder')){$('oCancel').click();return true}
