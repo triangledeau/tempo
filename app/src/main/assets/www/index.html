@@ -250,6 +250,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div id="modeBox"><h2>Façon de chronométrer</h2>
       <div class="seg" id="sMode"></div>
       <p class="note" id="sModeNote"></p></div>
+      <div class="sum"><div><span>Durée estimée de la partie</span><br><b id="sMax"></b><br><span id="sMax2"></span></div><span id="sMaxNote" style="text-align:right"></span></div>
       <div>
         <h2 id="bankLbl">Banque de temps par joueur</h2>
         <div class="big"><b id="sBankV"></b><span id="sBankU">min</span></div>
@@ -279,8 +280,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <h2>Tic-tac pendant le tour</h2>
       <div class="seg" id="sTick"></div>
       <p class="note" id="sTickNote"></p>
-      <div class="sum"><div><span>Durée estimée de la partie</span><br><b id="sMax"></b><br><span id="sMax2"></span></div><span id="sMaxNote" style="text-align:right"></span></div>
-      <p class="note">Estimation hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.</p>
+      <p class="note">Durée estimée hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.</p>
     </div>
     <div class="foot"><button class="cta" id="bStart">Lancer la partie</button></div>
     <div class="sheet" id="cSheet"><div style="max-height:80%;overflow-y:auto">
@@ -513,7 +513,10 @@ function renderSetup(){
   const E=estimate(S);$('sMax').textContent='≈ '+human(E.est);
   if(bank){$('sMax2').textContent=`au maximum ${human(E.max)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
   else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par tour`:`${fmt(S.lim*1000)} par manche`}
+  saveSetup();
 }
+/* dernier réglage de chaque jeu, enregistré à chaque modification */
+function saveSetup(){if(S)store.set('setup.'+S.game,S)}
 $('sBank').oninput=e=>{const v=+e.target.value;if(S.mode==='bank')S.bank=v;else S.lim=v;renderSetup()};
 const moveArr=(a,f,t)=>a.splice(t,0,a.splice(f,1)[0]);
 /* glisser-déposer vertical sur une liste ; onDrop(depuis, vers) */
@@ -539,7 +542,7 @@ function openPick(i){pickI=i;const p=S.players[i];const taken=S.players.filter((
 $('cSheet').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){const p=S.players[pickI];p.c=b.dataset.c;p.r=b.dataset.n;$('cSheet').classList.remove('on');$('sPlayers').innerHTML='';renderSetup();return}
   if(e.target===$('cSheet')||e.target.id==='cClose')$('cSheet').classList.remove('on')});
 $('cFree').oninput=e=>{const p=S.players[pickI];p.c=e.target.value;p.r='';$('sPlayers').innerHTML='';renderSetup()};
-$('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)S.players[i].name=e.target.value});
+$('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){S.players[i].name=e.target.value;saveSetup()}});
 $('bBack1').onclick=home;
 $('bStart').onclick=()=>{
   S.players.forEach((p,i)=>{if(!p.name.trim())p.name='Joueur '+(i+1)});
