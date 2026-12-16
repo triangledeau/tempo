@@ -29,16 +29,25 @@ h2{font:600 15px/1.2 'Inter Tight';color:var(--mute);margin:26px 0 10px}
 .resume{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:14px 16px;border-radius:20px;background:var(--acc);color:var(--bg);text-align:left}
 .resume b{display:block;font-size:17px}.resume span{font-size:14px;opacity:.7}
 .resume i{margin-left:auto;font:700 22px var(--num);font-style:normal}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.game{position:relative;text-align:left;padding:14px;border-radius:20px;background:#161922;min-height:96px!important;animation:rise .32s cubic-bezier(.2,.9,.3,1.2) both;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;transition:transform .12s;background-size:cover;background-position:center}
-.game .est{position:relative;font:700 15px var(--num);font-style:normal;color:var(--acc);margin-top:4px}
-.game .dots{position:absolute;top:14px;left:14px;display:flex}.game .dots i{width:16px;height:16px;border-radius:50%;margin-right:-4px;box-shadow:0 0 0 2px #161922}
-.game:active{transform:scale(.97)}
-.game .mono{position:absolute;top:8px;right:12px;font:700 46px/1 var(--f);color:var(--a);opacity:.95}
-.game.art .mono{display:none}
-.game b{font:700 17px/1.15 'Inter Tight';position:relative;color:#fff}
-.game>span:last-child{font-size:13px;color:var(--mute);position:relative;margin-top:3px}
-.game.wide{grid-column:span 2;min-height:96px}
+.games{display:flex;flex-direction:column;gap:8px}
+.game{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;height:86px;padding:0 18px 0 40%;border-radius:20px;background:#13161d;overflow:hidden;text-align:right;animation:rise .32s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .12s}
+.game:active{transform:scale(.975)}
+.game .vis{position:absolute;inset:0;background-size:cover;background-position:left center}
+.game .vis.fb{background:radial-gradient(70% 140% at 14% 50%,color-mix(in srgb,var(--a) 42%,transparent),transparent 70%),var(--bg2)}
+.game .vis.fb::after{content:attr(data-m);position:absolute;left:18px;top:50%;transform:translateY(-50%);font:700 50px/1 var(--num);letter-spacing:-.04em;color:var(--a);opacity:.95}
+.game .shade{position:absolute;inset:0;background:linear-gradient(90deg,#13161d00 0%,#13161d00 22%,#13161dc8 50%,#13161d 66%)}
+.game b{position:relative;font:700 18px/1.15 'Inter Tight';color:#fff;max-width:100%}
+.game .dots{position:relative;display:flex;justify-content:flex-end}.game .dots i{width:13px;height:13px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 2px #13161d}
+/* recadrage du visuel de boîte */
+#artV{background:#0c0e13f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#artV h1{font-size:28px}
+.cropf{position:relative;width:100%;max-width:400px;height:86px;border-radius:20px;overflow:hidden;background:#13161d;touch-action:none;margin:14px 0 6px;cursor:grab}
+.cropf img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cropf .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#13161d00 0%,#13161d00 22%,#13161dc8 50%,#13161d 66%)}
+.cropf b{position:absolute;right:18px;top:50%;transform:translateY(-50%);font:700 18px/1.15 'Inter Tight';color:#fff;max-width:55%;text-align:right;pointer-events:none}
+#cropZ{width:100%;max-width:400px;--p:0%}
+#artV .cta.ghost{background:var(--panel2);color:var(--ink)}
+.srow{display:flex;justify-content:space-between;align-items:center}
 /* setup */
 .shead{position:relative;padding:12px 12px 18px;background:var(--gbg);background-size:cover;background-position:center}
 .shead::before{content:none}
@@ -231,13 +240,15 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <button class="resume hidden" id="bResume"><div><b>Reprendre la partie</b><span id="rInfo"></span></div><i>›</i></button>
       <h2>Ta ludothèque</h2>
       <div class="games" id="games"></div>
-      <p class="note">Chaque jeu arrive avec un réglage de départ (banque, bonus, règle de manche). Tout se modifie avant de lancer.</p>
+      <p class="note">Chaque jeu garde ton dernier réglage. Pour mettre la photo de ta boîte, touche l'appareil photo en haut de l'écran du jeu.</p>
     </div>
   </section>
 
   <section class="scr hidden" id="setup">
     <div class="shead" id="sHead">
-      <button class="ib" id="bBack1" aria-label="Retour" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="srow"><button class="ib" id="bBack1" aria-label="Retour" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="ib" id="bArt" aria-label="Photo de la boîte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+      <input type="file" id="artFile" accept="image/*" hidden>
       <h1 id="sGame"></h1>
       <p id="sRule"></p>
     </div>
@@ -281,6 +292,14 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <p class="note">Durée estimée hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.</p>
     </div>
     <div class="foot"><button class="cta" id="bStart">Lancer la partie</button></div>
+    <div class="veil" id="artV">
+      <h1>Visuel de la boîte</h1>
+      <p>Fais glisser la photo pour mettre la partie la plus reconnaissable à gauche. Zoome avec deux doigts ou le curseur.</p>
+      <div class="cropf" id="cropF"><img id="cropI" alt=""><div class="shade"></div><b id="cropN"></b></div>
+      <input type="range" id="cropZ" min="1" max="4" step="0.01" value="1">
+      <div class="vrow"><button class="cta ghost" id="artNew">Autre photo</button><button class="cta" id="artOk">Valider</button></div>
+      <div class="vrow"><button class="cta ghost" id="artDel">Retirer</button><button class="cta ghost" id="artCancel">Annuler</button></div>
+    </div>
     <div class="sheet" id="cSheet"><div style="max-height:80%;overflow-y:auto">
       <p class="note" style="margin:8px 8px 4px">Couleur de <b id="cName" style="color:var(--ink)"></b></p>
       <h2 id="cOwnH" style="margin:10px 8px 8px">Couleurs du jeu</h2><div class="cgrid" id="cOwn"></div>
@@ -369,21 +388,21 @@ const MODES={
 /* round: none = enchaînement continu ; laps = N tours de table ; pass = la manche finit quand tous ont passé.
    first: fixed | rotate | choose. adm: temps admin auto en fin de manche. */
 const GAMES=[
-  {id:'narak',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
-  {id:'dune',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
-  {id:'root',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
-  {id:'brass',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
-  {id:'beast',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'none',first:'fixed',adm:0,bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
-  {id:'seti',name:'SETI',bank:20,inc:10,nmax:4,n:4,rounds:5,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
-  {id:'ark',name:'Ark Nova',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#0c2c2a',a:'#86c64a',f:"'Montserrat',sans-serif",rule:'Une carte action par tour, pauses déclenchées par la piste.'},
-  {id:'hege',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
-  {id:'trick',name:'Trickerion',bank:25,inc:10,nmax:4,n:4,round:'pass',first:'rotate',adm:1,why:'Fin de tour de jeu',bg:'#180f26',a:'#dbae4c',f:"'Cinzel',serif",rule:'Affectation des personnages puis actions. Le premier joueur tourne.'},
-  {id:'arcs',name:'Arcs',bank:15,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#15120e',a:'#e7b45a',f:"'Josefin Sans',sans-serif",rule:'Levées de cartes, l\'initiative change de main. Chapitres gérés en admin.'},
-  {id:'arcsc',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
-  {id:'andro',name:'Andromeda\'s Edge',bank:20,inc:10,nmax:5,n:3,round:'none',first:'fixed',adm:0,bg:'#130d27',a:'#f25ccb',f:"'Exo 2',sans-serif",rule:'Tours d\'action simples, sans manches.'},
-  {id:'sweet',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'Tours rapides, sans manches.'},
-  {id:'wland',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'rotate',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
-  {id:'world',name:'World Order',bank:25,inc:10,n:4,nmax:4,round:'phases',rounds:6,first:'choose',adm:1,why:'Fin de manche',
+  {id:'narak',mono:'Na',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
+  {id:'dune',mono:'Du',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
+  {id:'root',mono:'Ro',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
+  {id:'brass',mono:'Br',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
+  {id:'beast',mono:'Be',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'none',first:'fixed',adm:0,bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
+  {id:'seti',mono:'Se',name:'SETI',bank:20,inc:10,nmax:4,n:4,rounds:5,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
+  {id:'ark',mono:'AN',name:'Ark Nova',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#0c2c2a',a:'#86c64a',f:"'Montserrat',sans-serif",rule:'Une carte action par tour, pauses déclenchées par la piste.'},
+  {id:'hege',mono:'He',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
+  {id:'trick',mono:'Tr',name:'Trickerion',bank:25,inc:10,nmax:4,n:4,round:'pass',first:'rotate',adm:1,why:'Fin de tour de jeu',bg:'#180f26',a:'#dbae4c',f:"'Cinzel',serif",rule:'Affectation des personnages puis actions. Le premier joueur tourne.'},
+  {id:'arcs',mono:'Ar',name:'Arcs',bank:15,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#15120e',a:'#e7b45a',f:"'Josefin Sans',sans-serif",rule:'Levées de cartes, l\'initiative change de main. Chapitres gérés en admin.'},
+  {id:'arcsc',mono:'Ar²',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
+  {id:'andro',mono:'AE',name:'Andromeda\'s Edge',bank:20,inc:10,nmax:5,n:3,round:'none',first:'fixed',adm:0,bg:'#130d27',a:'#f25ccb',f:"'Exo 2',sans-serif",rule:'Tours d\'action simples, sans manches.'},
+  {id:'sweet',mono:'Sw',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'Tours rapides, sans manches.'},
+  {id:'wland',mono:'WW',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'rotate',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
+  {id:'world',mono:'WO',name:'World Order',bank:25,inc:10,n:4,nmax:4,round:'phases',rounds:6,first:'choose',adm:1,why:'Fin de manche',
    phases:[
     {n:'Préparation',t:'admin',skip:[1],order:1,steps:['Piocher jusqu\'à 6 cartes','Révéler une carte Pays dans chaque région','Ordre du tour : le joueur qui a le moins de points choisit sa place en premier']},
     {n:'Production et focus',t:'simul',skip:[1],steps:['Produire les ressources primaires','Choisir son focus et appliquer ses effets']},
@@ -395,7 +414,7 @@ const GAMES=[
     {n:'Menace',t:'admin',steps:['Dans chaque région de sa zone d\'intérêt : −2 PV par adversaire dont la MENACE dépasse sa Défense','États-Unis et UE s\'ignorent mutuellement (OTAN)']},
     {n:'Décompte',t:'admin',only:[3,6],steps:['Décompte des régions complètes','Bonus de majorité et capacités des puissances']}
    ],bg:'#101820',a:'#4aa3df',f:"'Space Grotesk',sans-serif",rule:'6 manches de 4 tours par joueur. L\'ordre du tour se refait à chaque manche, du moins avancé en points au plus avancé.'},
-  {id:'libre',name:'Jeu libre',bank:15,inc:0,n:4,round:'none',first:'fixed',adm:0,bg:'#1a1d26',a:'#f3f4f7',f:"'Space Grotesk',sans-serif",rule:'Tous les réglages à la main : banque, par tour ou simultané.',wide:1,modes:['bank','turn','simul']}
+  {id:'libre',mono:'+',name:'Jeu libre',bank:15,inc:0,n:4,round:'none',first:'fixed',adm:0,bg:'#1a1d26',a:'#f3f4f7',f:"'Space Grotesk',sans-serif",rule:'Tous les réglages à la main : banque, par tour ou simultané.',wide:1,modes:['bank','turn','simul']}
 ];
 /* couleurs du matériel, par jeu : [couleur, nom affiché (faction, classe...)] */
 const R='#d23c33',B='#2f6fd0',V='#3d9a4a',J='#f0c23a',W='#e9e6df',VI='#7a4fb8',O='#ea7a2a',N='#3a3a40';
@@ -444,9 +463,9 @@ function show(id){const back=ORD.indexOf(id)<ORD.indexOf(screen);screen=id;for(c
 function drawLogo(){const r=50,c=2*Math.PI*r,seg=c/8;$('logo').innerHTML=COLORS.map((col,i)=>`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${seg-6} ${c-seg+6}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 60 60)"/>`).join('')+`<text x="60" y="70" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="22" fill="#f3f4f7">15:00</text>`}
 function home(){
   show('home');
-  $('games').innerHTML=GAMES.map((g,gi)=>{const s=store.get('setup.'+g.id)||g;const art=store.get('art.'+g.id);
-    const d=s.mode&&s.mode!=='bank'?MODES[s.mode].lbl:`${s.bank} min${s.inc?' + '+s.inc+' s':''}${g.round==='pass'?' · passe':g.round==='laps'?' · manches':''}`;
-    return `<button class="game${g.wide?' wide':''}" data-g="${g.id}" style="animation-delay:${gi*25}ms"><span class="dots">${(PAL[g.id]||COLORS.slice(0,4).map(c=>[c])).slice(0,6).map(([c])=>`<i style="background:${c}"></i>`).join('')}</span><b>${esc(g.name)}</b></button>`}).join('');
+  $('games').innerHTML=GAMES.map((g,gi)=>{const art=store.get('art.'+g.id);
+    const vis=art?`<span class="vis" style="background-image:url(${art})"></span>`:`<span class="vis fb" data-m="${esc(g.mono||g.name.slice(0,2))}"></span>`;
+    return `<button class="game" data-g="${g.id}" style="--a:${g.a};--bg2:${g.bg};animation-delay:${gi*22}ms">${vis}<span class="shade"></span><b>${esc(g.name)}</b><span class="dots">${(PAL[g.id]||COLORS.slice(0,4).map(c=>[c])).slice(0,6).map(([c])=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('');
   const saved=store.get('game');
   if(saved&&!saved.ended){G=saved;$('bResume').classList.remove('hidden');$('rInfo').textContent=`${G.name} · ${G.players.length} joueurs · manche ${G.roundN}`}else $('bResume').classList.add('hidden');
 }
@@ -461,7 +480,7 @@ function openSetup(g){
   if(g.id!=='libre'){Object.assign(S,{mode:'bank',round:g.round,laps:g.laps||1,first:g.first,adm:g.adm,why:g.why||'Fin de manche',over:'neg'})}
   if(!S.ns.includes(S.n))S.n=S.ns.filter(n=>n<=S.n).pop()||S.ns[0];
   theme(g);fixPlayers();$('sGame').textContent=g.name;$('sRule').textContent=g.rule;
-  renderSetup();show('setup');$('setup').querySelector('.scroll').scrollTop=0;
+  renderSetup();artHead();show('setup');$('setup').querySelector('.scroll').scrollTop=0;
 }
 function fixPlayers(){const names=store.get('names')||NAMES;const used=S.players.slice(0,S.n);const pal=palOf(S.game);for(let i=used.length;i<S.n;i++){const free=pal.filter(([c])=>!used.some(p=>p.c===c));const f=(S.game==='beast'&&i===4&&free.find(([,n])=>n.startsWith('Bête')))||free[0]||pal[0];used.push({name:names[i]||'Joueur '+(i+1),c:f[0],r:f[1]})}S.players=used}
 function seg(el,opts,val,fn){el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v==val}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);renderSetup()}}}
@@ -536,6 +555,38 @@ $('cSheet').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){c
 $('cFree').oninput=e=>{const p=S.players[pickI];p.c=e.target.value;p.r='';$('sPlayers').innerHTML='';renderSetup()};
 $('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){S.players[i].name=e.target.value;saveSetup()}});
 $('bBack1').onclick=home;
+/* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
+const AW=1000;let crop=null;
+function artHead(){const art=store.get('art.'+S.game),h=$('sHead');h.style.background=art?`linear-gradient(#0c0e1370,#0c0e13e8 62%,#0c0e13),url(${art}) left center/cover`:''}
+$('bArt').onclick=()=>{$('artFile').value='';$('artFile').click()};
+$('artNew').onclick=()=>{$('artFile').value='';$('artFile').click()};
+$('artFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=$('cropI');
+  im.onload=()=>{crop={w:im.naturalWidth,h:im.naturalHeight,z:1,x:0,y:0,url};$('cropZ').value=1;$('cropZ').style.setProperty('--p','0%');$('cropN').textContent=gameOf(S.game).name;$('artV').classList.add('on');requestAnimationFrame(()=>{layoutCrop(true)})};im.src=url};
+function cropBase(){const F=$('cropF');return Math.max(F.clientWidth/crop.w,F.clientHeight/crop.h)}
+function layoutCrop(reset){if(!crop)return;const F=$('cropF'),W=F.clientWidth,H=F.clientHeight,k=cropBase()*crop.z,iw=crop.w*k,ih=crop.h*k;
+  if(reset){crop.x=0;crop.y=(H-ih)/2}
+  crop.x=Math.min(0,Math.max(W-iw,crop.x));crop.y=Math.min(0,Math.max(H-ih,crop.y));
+  $('cropI').style.width=crop.w+'px';$('cropI').style.transform=`translate(${crop.x}px,${crop.y}px) scale(${k})`}
+function zoomAt(z,cx,cy){const k0=cropBase()*crop.z;z=Math.max(1,Math.min(4,z));const k1=cropBase()*z;crop.x=cx-(cx-crop.x)*k1/k0;crop.y=cy-(cy-crop.y)*k1/k0;crop.z=z;$('cropZ').value=z;$('cropZ').style.setProperty('--p',(z-1)/3*100+'%');layoutCrop()}
+$('cropZ').oninput=e=>{const F=$('cropF');zoomAt(+e.target.value,F.clientWidth*.3,F.clientHeight/2)};
+{const pts=new Map();let last=null;
+  const F=$('cropF');
+  const mid=()=>{const a=[...pts.values()];return [(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]};
+  F.addEventListener('pointerdown',e=>{if(!crop)return;F.setPointerCapture(e.pointerId);const r=F.getBoundingClientRect();pts.set(e.pointerId,{x:e.clientX-r.left,y:e.clientY-r.top});last=pts.size===2?mid():null});
+  F.addEventListener('pointermove',e=>{if(!crop||!pts.has(e.pointerId))return;const r=F.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top},o=pts.get(e.pointerId);pts.set(e.pointerId,p);
+    if(pts.size===1){crop.x+=p.x-o.x;crop.y+=p.y-o.y;layoutCrop()}
+    else if(pts.size===2){const m=mid();if(last){crop.x+=m[0]-last[0];crop.y+=m[1]-last[1];zoomAt(crop.z*m[2]/Math.max(1,last[2]),m[0],m[1])}last=m}});
+  const up=e=>{pts.delete(e.pointerId);last=pts.size===2?mid():null};
+  F.addEventListener('pointerup',up);F.addEventListener('pointercancel',up);
+  F.addEventListener('wheel',e=>{if(!crop)return;e.preventDefault();const r=F.getBoundingClientRect();zoomAt(crop.z*(e.deltaY<0?1.1:1/1.1),e.clientX-r.left,e.clientY-r.top)},{passive:false})}
+const closeArt=()=>{$('artV').classList.remove('on');if(crop)URL.revokeObjectURL(crop.url);crop=null};
+$('artCancel').onclick=closeArt;
+$('artDel').onclick=()=>{store.del('art.'+S.game);closeArt();artHead()};
+$('artOk').onclick=()=>{if(!crop)return;const F=$('cropF'),W=F.clientWidth,H=F.clientHeight,k=cropBase()*crop.z,c=document.createElement('canvas');
+  c.width=AW;c.height=Math.round(AW*H/W);const g=c.getContext('2d'),f=AW/W;g.imageSmoothingQuality='high';
+  g.drawImage($('cropI'),crop.x*f,crop.y*f,crop.w*k*f,crop.h*k*f);
+  let data=c.toDataURL('image/jpeg',.84);try{localStorage.setItem('tempo.art.'+S.game,JSON.stringify(data))}catch(e){data=null}
+  closeArt();artHead()};
 $('bStart').onclick=()=>{
   S.players.forEach((p,i)=>{if(!p.name.trim())p.name='Joueur '+(i+1)});
   const names=(store.get('names')||NAMES).slice();S.players.forEach((p,i)=>names[i]=p.name);store.set('names',names);
