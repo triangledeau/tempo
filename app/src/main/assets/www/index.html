@@ -80,10 +80,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #game::before{content:none}
 #game.art::before{background:linear-gradient(#000a,#000d)}
 #game>*{position:relative}
-.gbar{display:flex;align-items:center;gap:10px;padding:10px 12px}
-.gbar .meta{flex:1;line-height:1.2}
-.gbar .meta b{display:block;font:700 17px/1.1 'Inter Tight';color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gbar .meta span,.gbar .adm{font:500 13px var(--num);color:var(--mute)}
 .stage{--c:#fff;--t:#0c0e13;position:relative;flex:1;margin:0 10px;border-radius:32px;background:var(--c);color:var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background-color 0s .28s,color .15s;box-shadow:0 20px 50px #0007}
 .stage::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,#ffffff40,transparent 60%),radial-gradient(90% 60% at 50% 110%,#00000030,transparent 70%);pointer-events:none}
 .stage::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -119,17 +115,20 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .role{position:relative;font:600 13px/1.2 'Inter Tight';opacity:.6;margin-top:2px;max-width:56%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .role:empty{display:none}
 .who{position:relative;font:700 20px/1.1 'Inter Tight';opacity:.9;max-width:58%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.time{position:relative;font:700 clamp(64px,21vw,100px)/1 var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:6px 0}
+.time{position:relative;font:700 clamp(76px,25vw,120px)/1 var(--num);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:6px 0}
 .bankl{position:relative;font:700 24px/1.1 var(--num);font-variant-numeric:tabular-nums;margin:0 0 8px;padding:4px 14px;border-radius:99px;background:color-mix(in srgb,var(--t) 12%,transparent)}
 .stage.neg .bankl{background:#ff4d5e33}
 .sub{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.sub span{font:600 13px/1 'Inter Tight';padding:8px 12px;border-radius:99px;background:color-mix(in srgb,var(--t) 13%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub span{font:700 16px/1 'Inter Tight';padding:9px 14px;border-radius:99px;background:color-mix(in srgb,var(--t) 13%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub span:empty{display:none}
+.gmeta{position:absolute;top:60px;left:0;right:0;display:flex;justify-content:center;gap:14px;font:600 14px/1 var(--num);font-variant-numeric:tabular-nums;opacity:.72;pointer-events:none}
+#game .stage{margin-top:10px}
 .stage.simview .who{white-space:normal;font-size:19px;max-width:60%;line-height:1.15}
-.passb{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;height:60px;padding:0 30px;border-radius:99px;
+.bigb{position:absolute;left:0;right:0;bottom:40px;z-index:2;display:flex;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+.passb{pointer-events:auto;display:flex;align-items:center;gap:10px;height:60px;padding:0 26px;border-radius:99px;
   background:var(--t);color:var(--c);font:700 20px 'Inter Tight';box-shadow:0 8px 24px #0004;transition:transform .1s}
-.passb svg{width:24px;height:24px}.passb:active{transform:translateX(-50%) scale(.94)}
-.stage.haspass{padding-bottom:96px}.stage.haspass .ring{width:min(74%,42vh)}.stage.haspass .time{font-size:clamp(56px,18vw,88px)}
+.passb svg{width:24px;height:24px}.passb:active{transform:scale(.94)}
+.stage.haspass{padding-bottom:96px}.stage.haspass .ring{width:min(74%,42vh)}.stage.haspass .time{font-size:clamp(66px,22vw,104px)}
 .steps2{position:absolute;left:24px;right:24px;bottom:46px;text-align:center;font:500 13px/1.35 'Inter Tight';opacity:.7;pointer-events:none}
 .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;opacity:.75}
 .others{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:10px 10px 0;max-height:34%;overflow-y:auto}
@@ -139,7 +138,6 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .op b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .op span{font:700 17px var(--num);font-variant-numeric:tabular-nums}
 .op em{font-style:normal;font-size:12px;color:var(--mute);margin-left:6px;font-weight:600}
-.op.nx{box-shadow:inset 0 0 0 2px var(--acc)}
 .op.out,.op.ps{opacity:.42}.op.out span{text-decoration:line-through}
 .op .neg{color:var(--red)}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -293,23 +291,18 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
   </section>
 
   <section class="scr hidden" id="game">
-    <div class="gbar">
-      <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
-      <div class="meta"><b id="gName"></b><span id="gClock"></span></div>
-      <span class="adm" id="gAdm"></span>
-    </div>
     <div class="stage" id="stage" role="button" aria-label="Fin du tour, joueur suivant">
       <svg class="ring" viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="94"/><circle class="pr" id="ring" cx="100" cy="100" r="94" pathLength="1000" stroke-dasharray="1000"/></svg>
       <div class="who" id="gWho"></div><div class="role" id="gRole"></div>
       <div class="time" id="gTime"></div>
       <div class="bankl" id="gBank"></div>
-      <div class="sub" id="gSub"></div><div class="steps2" id="gSteps"></div>
+      <div class="sub" id="gSub"></div><div class="gmeta"><span id="gClock"></span><span id="gAdm"></span><b id="gName" hidden></b></div><div class="steps2" id="gSteps"></div>
       <div class="hint" id="gHint"></div>
-      <button class="passb hidden" id="bPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 5l7 7-7 7"/><path d="M21 4v16"/></svg>Passer</button>
+      <div class="bigb"><button class="passb" id="bPause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>Pause</button><button class="passb hidden" id="bPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 5l7 7-7 7"/><path d="M21 4v16"/></svg>Passer</button></div>
     </div>
     <div class="others" id="others"></div>
     <div class="acts">
-      <button class="act" id="bPause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>Pause</button>
+      <button class="act" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Menu</button>
       <button class="act" id="bAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Admin</button>
       <button class="act" id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Annuler</button>
     </div>
@@ -376,20 +369,20 @@ const MODES={
 /* round: none = enchaînement continu ; laps = N tours de table ; pass = la manche finit quand tous ont passé.
    first: fixed | rotate | choose. adm: temps admin auto en fin de manche. */
 const GAMES=[
-  {id:'narak',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
+  {id:'narak',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
   {id:'dune',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
   {id:'root',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
   {id:'brass',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
   {id:'beast',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'none',first:'fixed',adm:0,bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
-  {id:'seti',name:'SETI',bank:20,inc:10,nmax:4,n:4,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
+  {id:'seti',name:'SETI',bank:20,inc:10,nmax:4,n:4,rounds:5,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
   {id:'ark',name:'Ark Nova',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#0c2c2a',a:'#86c64a',f:"'Montserrat',sans-serif",rule:'Une carte action par tour, pauses déclenchées par la piste.'},
-  {id:'hege',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,round:'laps',laps:5,first:'fixed',adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
+  {id:'hege',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
   {id:'trick',name:'Trickerion',bank:25,inc:10,nmax:4,n:4,round:'pass',first:'rotate',adm:1,why:'Fin de tour de jeu',bg:'#180f26',a:'#dbae4c',f:"'Cinzel',serif",rule:'Affectation des personnages puis actions. Le premier joueur tourne.'},
   {id:'arcs',name:'Arcs',bank:15,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#15120e',a:'#e7b45a',f:"'Josefin Sans',sans-serif",rule:'Levées de cartes, l\'initiative change de main. Chapitres gérés en admin.'},
   {id:'arcsc',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
   {id:'andro',name:'Andromeda\'s Edge',bank:20,inc:10,nmax:5,n:3,round:'none',first:'fixed',adm:0,bg:'#130d27',a:'#f25ccb',f:"'Exo 2',sans-serif",rule:'Tours d\'action simples, sans manches.'},
   {id:'sweet',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'Tours rapides, sans manches.'},
-  {id:'wland',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,round:'pass',first:'rotate',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
+  {id:'wland',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'rotate',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
   {id:'world',name:'World Order',bank:25,inc:10,n:4,nmax:4,round:'phases',rounds:6,first:'choose',adm:1,why:'Fin de manche',
    phases:[
     {n:'Préparation',t:'admin',skip:[1],order:1,steps:['Piocher jusqu\'à 6 cartes','Révéler une carte Pays dans chaque région','Ordre du tour : le joueur qui a le moins de points choisit sa place en premier']},
@@ -555,7 +548,7 @@ function newGame(){
   G={name:S.name,game:S.game,mode:S.mode,inc:S.inc*1000,over:S.over,round:S.round,laps:S.laps,first:S.first,adm:S.adm,why:S.why,lim:S.lim*1000,bankMs,tick:(S.tick??60)*1000,mute:false,
     players:S.players.map(p=>({name:p.name,c:p.c,r:p.r||'',left:bankMs,used:0,turns:0,out:false,passed:false})),
     active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,hist:[],ended:false,pick:false,simEl:0};
-  const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}
+  const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds
   alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);
 }
 const save=()=>store.set('game',G);
@@ -667,7 +660,7 @@ function draw(full){
     const ni=nextIdx(G.active);
     $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':'';
     renderOthers();
-    const hp=G.round==='pass'&&G.mode!=='simul';$('bPass').classList.toggle('hidden',!hp);st.classList.toggle('haspass',hp);
+    const hp=G.round==='pass'&&G.mode!=='simul';$('bPass').classList.toggle('hidden',!hp);st.classList.add('haspass');
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
     $('vAdmin').classList.toggle('on',G.state==='admin');
@@ -681,7 +674,7 @@ function draw(full){
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
     if(sim()){const col='#c8f560';st.style.setProperty('--c',col);st.style.setProperty('--t','#0c0e13');$('gWho').textContent=d.n;$('gRole').textContent='';
-      $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden');st.classList.remove('haspass')}
+      $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
     $('pInfo').textContent=`Partie : ${fmt(played(now))} · admin : ${fmt(G.adminMs)}`;
   }
   if(sim()){drawSim(now,full);return}
@@ -691,8 +684,8 @@ function draw(full){
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
   const turns=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}${ph.t==='turns'?` · tour ${G.lap+1}/${ph.laps}`:''}`:G.mode==='simul'?`Manche ${G.roundN}`:`Tour ${p.turns+1} · manche ${G.roundN}${G.round==='laps'?` · tour de table ${G.lap+1}/${G.laps}`:''}`;
-  const L=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}`:G.mode==='simul'?`Manche ${G.roundN}`:`Manche ${G.roundN}`;
-  const Rt=ph&&ph.t==='turns'?`Tour ${G.lap+1}/${ph.laps}`:G.round==='laps'?`Tour de table ${G.lap+1}/${G.laps}`:G.mode==='simul'?'':`Tour ${p.turns+1}`;
+  const L=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}`:G.rounds?`Manche ${G.roundN}/${G.rounds}`:`Manche ${G.roundN}`;
+  const Rt=ph&&ph.t==='turns'?`Tour ${G.lap+1}/${ph.laps}`:G.round==='laps'?`Tour ${G.lap+1}/${G.laps}`:G.mode==='simul'?'':`Tour ${p.turns+1}`;
   const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
@@ -747,7 +740,8 @@ $('stage').tabIndex=0;
 $('stage').addEventListener('pointerdown',e=>{if(e.button>0)return;const r=e.currentTarget.getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];unlockAudio();next()});
 $('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}});
 $('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run')return;const i=+b.dataset.i;if(!alive(i))return;goTo(i,{manual:true})});
-$('bPause').onclick=()=>setState('pause');
+$('bPause').addEventListener('pointerdown',e=>e.stopPropagation());
+$('bPause').onclick=e=>{e.stopPropagation();setState('pause')};
 $('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmediatePropagation()},true);
 $('bPlay').onclick=resume;
 $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
