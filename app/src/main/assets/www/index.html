@@ -463,7 +463,7 @@ function show(id){const back=ORD.indexOf(id)<ORD.indexOf(screen);screen=id;for(c
 function drawLogo(){const r=50,c=2*Math.PI*r,seg=c/8;$('logo').innerHTML=COLORS.map((col,i)=>`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${seg-6} ${c-seg+6}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 60 60)"/>`).join('')+`<text x="60" y="70" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="22" fill="#f3f4f7">15:00</text>`}
 function home(){
   show('home');
-  $('games').innerHTML=GAMES.map((g,gi)=>{const art=store.get('art.'+g.id);
+  $('games').innerHTML=GAMES.map((g,gi)=>{const art=artOf(g.id);
     const vis=art?`<span class="vis" style="background-image:url(${art})"></span>`:`<span class="vis fb" data-m="${esc(g.mono||g.name.slice(0,2))}"></span>`;
     return `<button class="game" data-g="${g.id}" style="--a:${g.a};--bg2:${g.bg};animation-delay:${gi*22}ms">${vis}<span class="shade"></span><b>${esc(g.name)}</b><span class="dots">${(PAL[g.id]||COLORS.slice(0,4).map(c=>[c])).slice(0,6).map(([c])=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('');
   const saved=store.get('game');
@@ -557,7 +557,10 @@ $('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null
 $('bBack1').onclick=home;
 /* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
 const AW=1000;let crop=null;
-function artHead(){const art=store.get('art.'+S.game),h=$('sHead');h.style.background=art?`linear-gradient(#0c0e1370,#0c0e13e8 62%,#0c0e13),url(${art}) left center/cover`:''}
+/* visuels de boîte embarqués (photos d'Antoine) ; une photo importée les remplace */
+const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast'];
+const artOf=id=>store.get('art.'+id)||(BOX.includes(id)?'box/'+id+'.jpg':null);
+function artHead(){const art=artOf(S.game),h=$('sHead');h.style.background=art?`linear-gradient(#0c0e1370,#0c0e13e8 62%,#0c0e13),url(${art}) left center/cover`:''}
 $('bArt').onclick=()=>{$('artFile').value='';$('artFile').click()};
 $('artNew').onclick=()=>{$('artFile').value='';$('artFile').click()};
 $('artFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=$('cropI');
