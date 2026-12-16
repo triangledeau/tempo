@@ -446,7 +446,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function theme(g){return;const r=document.documentElement.style;r.setProperty('--gbg',g.bg);r.setProperty('--acc',g.a);r.setProperty('--acct',light(g.a)?'#0c0e13':'#fff');r.setProperty('--gf',g.f);
   const art=store.get('art.'+g.id);for(const id of ['game','sHead']){const el=$(id);el.style.backgroundImage=art?`url(${art})`:'';el.classList.toggle('art',!!art)}}
 const ORD=['home','setup','game','end'];
-function show(id){const back=ORD.indexOf(id)<ORD.indexOf(screen);screen=id;for(const s of ORD){const el=$(s);el.classList.toggle('hidden',s!==id);el.classList.remove('in','back');if(s===id){void el.offsetWidth;el.classList.add(back?'back':'in')}}if(id!=='game'){cancelAnimationFrame(raf);raf=0}}
+function show(id){const back=ORD.indexOf(id)<ORD.indexOf(screen);screen=id;for(const s of ORD){const el=$(s);el.classList.toggle('hidden',s!==id);el.classList.remove('in','back');if(s===id){void el.offsetWidth;el.classList.add(back?'back':'in')}}if(id!=='game'){cancelAnimationFrame(raf);raf=0}syncAwake()}
 
 /* ---------- home ---------- */
 function drawLogo(){const r=50,c=2*Math.PI*r,seg=c/8;$('logo').innerHTML=COLORS.map((col,i)=>`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${seg-6} ${c-seg+6}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 60 60)"/>`).join('')+`<text x="60" y="70" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="22" fill="#f3f4f7">15:00</text>`}
@@ -663,7 +663,7 @@ function draw(full){
     st.style.setProperty('--c',col);st.style.setProperty('--t',light(col)?'#0c0e13':'#ffffff');
     $('gWho').textContent=G.mode==='simul'?'Tous les joueurs':p.name;$('gRole').textContent=G.mode!=='simul'&&p.r&&p.r!==p.name&&!/^(Rouge|Bleu|Vert|Jaune|Blanc|Violet|Orange|Rose|Bleu ciel|Vert pomme)$/.test(p.r)?p.r:'';
     const ni=nextIdx(G.active);
-    $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':ni<0?(G.round==='pass'?'Dernier en lice : touchez pour passer':'Touchez pour rejouer'):(G.round==='pass'?`Touchez pour finir le tour · ${G.players[ni].name} ensuite`:`Touchez pour passer à ${G.players[ni].name}`);
+    $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':'';
     renderOthers();
     const hp=G.round==='pass'&&G.mode!=='simul';$('bPass').classList.toggle('hidden',!hp);st.classList.toggle('haspass',hp);
     $('bUndo').disabled=!G.hist.length;
@@ -737,8 +737,8 @@ function alerts(left){
     if(G.mode==='bank'&&G.over==='out'){const p=G.players[G.active];p.out=true;if(G.players.filter(x=>!x.out).length<=1){finish();return}
       const i=nextIdx(G.active);if(i<0)endRound(Date.now());else goTo(i,{auto:true,bonus:false})}}
 }
-function loop(){if(screen!=='game')return;draw(false);raf=requestAnimationFrame(loop)}
-function startLoop(){show('game');draw(true);if(!raf)raf=requestAnimationFrame(loop);keepAwake()}
+function loop(){if(screen!=='game')return;draw(false);syncAwake();raf=requestAnimationFrame(loop)}
+function startLoop(){show('game');draw(true);if(!raf)raf=requestAnimationFrame(loop);syncAwake()}
 
 /* ---------- inputs ---------- */
 $('stage').tabIndex=0;
@@ -802,8 +802,15 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function unlockAudio(){if(audio)return;try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 function click(f){if(!audio)return;try{const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.04)}catch(e){}}
 function beep(f,d){if(!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.25,audio.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d+.02)}catch(e){}}
-async function keepAwake(){try{if('wakeLock'in navigator&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&screen==='game')keepAwake()});
+/* écran allumé tant qu'un chrono tourne (jeu, simultané, admin) ; libéré en pause et hors partie */
+let awakeWant=false,lockPending=false;
+const wantAwake=()=>screen==='game'&&!!G&&!G.ended&&G.state!=='pause';
+function syncAwake(){const w=wantAwake();if(w===awakeWant)return;awakeWant=w;
+  try{window.TempoNative&&window.TempoNative.keepAwake(w)}catch(e){}
+  if(w)keepAwake();else if(lock){const l=lock;lock=null;l.release().catch(()=>{})}}
+async function keepAwake(){if(!awakeWant||lock||lockPending||!('wakeLock'in navigator)||document.visibilityState!=='visible')return;lockPending=true;
+  try{const l=await navigator.wakeLock.request('screen');if(!awakeWant){l.release().catch(()=>{});return}lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null})}catch(e){}finally{lockPending=false}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 
 /* ---------- boot ---------- */
 function start(d){

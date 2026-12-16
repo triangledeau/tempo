@@ -8,10 +8,7 @@
   // Vibrations : le moteur web d'Android ne les rend pas toujours, on passe par le natif.
   try{Object.defineProperty(navigator,'vibrate',{configurable:true,value:p=>{try{N.vibrate(JSON.stringify(p))}catch(e){}return true}})}catch(e){}
 
-  // Écran toujours allumé pendant une partie.
-  let awake=null;
-  const sync=()=>{const a=visible('game');if(a!==awake){awake=a;N.keepAwake(a)}};
-  new MutationObserver(sync).observe($('game'),{attributes:true,attributeFilter:['class']});sync();
+  // L'écran allumé est piloté par la page (syncAwake → TempoNative.keepAwake).
 
   // Bouton retour d'Android : ferme ce qui est ouvert, sinon remonte d'un écran.
   window.tempoBack=function(){
