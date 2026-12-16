@@ -315,7 +315,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div id="modeBox"><h2>Façon de chronométrer</h2>
       <div class="seg" id="sMode"></div>
       <p class="note" id="sModeNote"></p></div>
-      <div class="sum"><div><span>Durée estimée de la partie</span><br><b id="sMax"></b><br><span id="sMax2"></span></div><span id="sMaxNote" style="text-align:right"></span></div>
+      <div class="sum"><div><span id="sMaxL">Durée maximale de la partie</span><br><b id="sMax"></b><br><span id="sMax2"></span></div><span id="sMaxNote" style="text-align:right"></span></div>
       <div>
         <h2 id="bankLbl">Banque de temps par joueur</h2>
         <div class="big"><b id="sBankV"></b><span id="sBankU">min</span></div>
@@ -605,8 +605,9 @@ function renderSetup(){
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
-  const E=estimate(S);$('sMax').textContent='≈ '+human(E.est);
-  if(bank){$('sMax2').textContent=`au maximum ${human(E.max)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
+  const E=estimate(S);
+  $('sMaxL').textContent=bank?'Durée maximale de la partie':'Durée estimée de la partie';$('sMax').textContent=bank?human(E.max):'≈ '+human(E.est);
+  if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
   else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par tour`:`${fmt(S.lim*1000)} par manche`}
   saveSetup();
 }
