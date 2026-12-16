@@ -16,6 +16,9 @@
     if(on('cSheet')){$('cSheet').classList.remove('on');return true}
     if(on('sheet')){$('mClose').click();return true}
     if(on('vOrder')){$('oCancel').click();return true}
+    if(on('win')){$('bWinGo').click();return true}
+    if(on('vTie')){$('tieBack').click();return true}
+    if(visible('score')){$('bBackS').click();return true}
     if(visible('setup')){$('bBack1').click();return true}
     if(visible('game')){$('bMenu').click();return true}
     if(visible('end')){$('bHome').click();return true}
