@@ -7,6 +7,7 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.webkit.JavascriptInterface
 import org.json.JSONArray
+import java.io.File
 
 /** Fonctions natives appelées par la page (window.TempoNative). */
 class NativeBridge(private val activity: MainActivity) {
@@ -49,4 +50,16 @@ class NativeBridge(private val activity: MainActivity) {
 
     @JavascriptInterface
     fun keepAwake(on: Boolean) = activity.keepAwake(on)
+
+    /** Copie de sauvegarde de chaque partie terminée : files/parties/<id>.json (pour les futures statistiques). */
+    @JavascriptInterface
+    fun saveGame(id: String, json: String) {
+        val safe = id.replace(Regex("[^A-Za-z0-9_-]"), "")
+        if (safe.isEmpty()) return
+        try {
+            val dir = File(activity.filesDir, "parties").apply { mkdirs() }
+            File(dir, "$safe.json").writeText(json)
+        } catch (e: Exception) {
+        }
+    }
 }
