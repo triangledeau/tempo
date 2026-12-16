@@ -10,7 +10,7 @@ Chronomètre de parties de jeux de société pour Android (banque de temps par j
 
 ## Obtenir l'APK
 
-Chaque push lance le workflow **APK Android** (GitHub Actions) qui publie une release `v1.0.N` avec le fichier `Tempo-1.0.N.apk`.
+Chaque push lance le workflow **APK Android** (GitHub Actions). Sur `main`, il publie une release `v1.0.N` avec le fichier `Tempo-1.0.N.apk`.
 
 ## Signature
 

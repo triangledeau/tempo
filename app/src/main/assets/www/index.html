@@ -126,6 +126,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .sub span{font:600 13px/1 'Inter Tight';padding:8px 12px;border-radius:99px;background:color-mix(in srgb,var(--t) 13%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub span:empty{display:none}
 .stage.simview .who{white-space:normal;font-size:19px;max-width:60%;line-height:1.15}
+.passb{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:10px;height:60px;padding:0 30px;border-radius:99px;
+  background:var(--t);color:var(--c);font:700 20px 'Inter Tight';box-shadow:0 8px 24px #0004;transition:transform .1s}
+.passb svg{width:24px;height:24px}.passb:active{transform:translateX(-50%) scale(.94)}
+.stage.haspass{padding-bottom:96px}.stage.haspass .ring{width:min(74%,42vh)}.stage.haspass .time{font-size:clamp(56px,18vw,88px)}
 .steps2{position:absolute;left:24px;right:24px;bottom:46px;text-align:center;font:500 13px/1.35 'Inter Tight';opacity:.7;pointer-events:none}
 .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;font-weight:600;opacity:.75}
 .others{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:8px;padding:10px 10px 0;max-height:34%;overflow-y:auto}
@@ -301,12 +305,12 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div class="bankl" id="gBank"></div>
       <div class="sub" id="gSub"></div><div class="steps2" id="gSteps"></div>
       <div class="hint" id="gHint"></div>
+      <button class="passb hidden" id="bPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h13M12 5l7 7-7 7"/><path d="M21 4v16"/></svg>Passer</button>
     </div>
     <div class="others" id="others"></div>
     <div class="acts">
       <button class="act" id="bPause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>Pause</button>
       <button class="act" id="bAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Admin</button>
-      <button class="act" id="bPass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12M13 6l6 6-6 6"/><path d="M5 5v14"/></svg>Passer</button>
       <button class="act" id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Annuler</button>
     </div>
     <div class="veil" id="vPause">
@@ -505,7 +509,7 @@ function renderSetup(){
   if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':'tour par tour, '+d.laps+' tours'}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
-  $('sTickNote').textContent=S.tick?`Un tic-tac démarre quand le tour du joueur dépasse ${S.tick<60?S.tick+' s':S.tick/60+' min'}. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
+  $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
   const E=estimate(S);$('sMax').textContent='≈ '+human(E.est);
   if(bank){$('sMax2').textContent=`au maximum ${human(E.max)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
   else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par tour`:`${fmt(S.lim*1000)} par manche`}
@@ -659,9 +663,9 @@ function draw(full){
     st.style.setProperty('--c',col);st.style.setProperty('--t',light(col)?'#0c0e13':'#ffffff');
     $('gWho').textContent=G.mode==='simul'?'Tous les joueurs':p.name;$('gRole').textContent=G.mode!=='simul'&&p.r&&p.r!==p.name&&!/^(Rouge|Bleu|Vert|Jaune|Blanc|Violet|Orange|Rose|Bleu ciel|Vert pomme)$/.test(p.r)?p.r:'';
     const ni=nextIdx(G.active);
-    $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':ni<0?(G.round==='pass'?'Dernier en lice : touchez pour passer':'Touchez pour rejouer'):`Touchez pour passer à ${G.players[ni].name}`;
+    $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':ni<0?(G.round==='pass'?'Dernier en lice : touchez pour passer':'Touchez pour rejouer'):(G.round==='pass'?`Touchez pour finir le tour · ${G.players[ni].name} ensuite`:`Touchez pour passer à ${G.players[ni].name}`);
     renderOthers();
-    $('bPass').classList.toggle('hidden',G.round!=='pass'||G.mode==='simul');
+    const hp=G.round==='pass'&&G.mode!=='simul';$('bPass').classList.toggle('hidden',!hp);st.classList.toggle('haspass',hp);
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
     $('vAdmin').classList.toggle('on',G.state==='admin');
@@ -675,7 +679,7 @@ function draw(full){
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
     if(sim()){const col='#c8f560';st.style.setProperty('--c',col);st.style.setProperty('--t','#0c0e13');$('gWho').textContent=d.n;$('gRole').textContent='';
-      $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
+      $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden');st.classList.remove('haspass')}
     $('pInfo').textContent=`Partie : ${fmt(played(now))} · admin : ${fmt(G.adminMs)}`;
   }
   if(sim()){drawSim(now,full);return}
@@ -711,7 +715,7 @@ function drawSim(now,full){
   if(G.state==='simul')ticktack(el);
 }
 let tk={};
-function ticktack(t){if(!G.tick||G.mute||t<G.tick)return;const s=Math.floor(t/1000);if(tk.s===s)return;tk.s=s;click(s%2?1500:1150)}
+function ticktack(t){if(!G.tick||G.mute||t<G.tick||t%G.tick>=5000)return;const s=Math.floor(t/1000);if(tk.s===s)return;tk.s=s;click(s%2?1500:1150)}
 const turnEl=now=>now-G.turnStart-(G.turnOff||0)-(G.state!=='run'?now-G.since:0);
 const played=now=>now-G.start-G.pausedMs-(G.state==='pause'?now-G.since:0);
 function renderOthers(){
@@ -761,7 +765,8 @@ $('oCancel').onclick=()=>{G.ord=null;draw(true);if(sheetResume)resume()};
 $('oOk').onclick=()=>{const now=Date.now();commit(now);pushHist(now);const o=G.ord;G.ord=null;applyOrder(o,false);toast('Nouvel ordre enregistré');save();draw(true);if(sheetResume)resume()};
 $('bAdminUndo').onclick=undo;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
-$('bPass').onclick=passCur;
+$('bPass').addEventListener('pointerdown',e=>e.stopPropagation());
+$('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];passCur()};
 $('bUndo').onclick=undo;
 $('bMenu').onclick=()=>{sheetResume=G.state==='run'||G.state==='simul';if(sheetResume)setState('pause');$('sheet').classList.add('on')};
 const closeSheet=()=>{$('sheet').classList.remove('on');if(sheetResume)resume()};
