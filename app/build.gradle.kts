@@ -18,15 +18,23 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
-    // Clé fixe fournie par les secrets GitHub (voir README) ; sinon clé de debug.
-    val keystore = System.getenv("TEMPO_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    // Clé de signature fixe (dépôt privé, appli perso) : chaque nouvel APK s'installe
+    // par-dessus le précédent sans perdre réglages ni partie en cours.
+    // Les secrets GitHub (variables TEMPO_*) restent prioritaires s'ils sont fournis.
+    val signingProps = java.util.Properties().apply {
+        val f = rootProject.file("signing/keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    val keystore = (System.getenv("TEMPO_KEYSTORE")?.let { file(it) } ?: rootProject.file("signing/tempo-release.jks"))
+        .takeIf { it.exists() }
+    val fromEnv = System.getenv("TEMPO_KEYSTORE") != null
     signingConfigs {
         if (keystore != null) {
             create("release") {
                 storeFile = keystore
-                storePassword = System.getenv("TEMPO_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("TEMPO_KEY_ALIAS")
-                keyPassword = System.getenv("TEMPO_KEY_PASSWORD")
+                storePassword = if (fromEnv) System.getenv("TEMPO_KEYSTORE_PASSWORD") else signingProps.getProperty("storePassword")
+                keyAlias = if (fromEnv) System.getenv("TEMPO_KEY_ALIAS") else signingProps.getProperty("keyAlias")
+                keyPassword = if (fromEnv) System.getenv("TEMPO_KEY_PASSWORD") else signingProps.getProperty("keyPassword")
             }
         }
     }
