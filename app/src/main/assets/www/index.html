@@ -685,9 +685,12 @@ function newGame(){
   const now=Date.now(),bankMs=S.mode==='bank'?S.bank*60000:S.lim*1000;
   G={name:S.name,game:S.game,mode:S.mode,inc:S.inc*1000,over:S.over,round:S.round,laps:S.laps,first:S.first,adm:S.adm,why:S.why,lim:S.lim*1000,bankMs,tick:(S.tick??60)*1000,mute:false,
     players:S.players.map((p,k)=>({id:k,name:p.name,c:p.c,r:p.r||'',left:bankMs,used:0,turns:0,out:false,passed:false})),
-    active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,hist:[],log:[],ended:false,pick:false,simEl:0};
+    active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,tt:0,hist:[],log:[],ended:false,pick:false,simEl:0};
   const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds
+  /* premier joueur tiré au sort quand les règles ne le fixent pas (World Order : ordre choisi en Préparation) */
+  let first=-1;if(!G.phases&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
   alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);
+  if(first>=0)announce(`${G.players[first].name} commence`,'Premier joueur tiré au sort');
 }
 const save=()=>store.set('game',G);
 // charge the time since the last event to whoever owns it
@@ -725,6 +728,8 @@ function goTo(i,{auto=false,bonus=true,manual=false}={}){
   commit(now);pushHist(now);
   const from=G.active;endTurn(G.players[from],bonus);
   if(G.mode==='simul'){G.roundN++;G.turnStart=now;G.turnOff=0;vib(18);flash();save();draw(true);return}
+  // tour de table : +1 à chaque retour au premier joueur de la manche (qui peut tourner), remis à 0 à chaque manche
+  if(!manual&&crossesLead(from,i))G.tt=(G.tt||0)+1;
   if(G.round==='laps'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=G.laps){endRound(now);return}}
   const d=phase();
   if(d&&d.t==='turns'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=d.laps){startPhase(G.ph+1);return}}
@@ -733,7 +738,7 @@ function goTo(i,{auto=false,bonus=true,manual=false}={}){
   vib(auto?[60,40,60]:18);flash();save();draw(true);
 }
 function endRound(now){
-  lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;G.lap=0;G.players.forEach(p=>p.passed=false);
+  lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;G.lap=0;G.tt=0;G.players.forEach(p=>p.passed=false);
   const n=G.players.length;
   if(G.first==='rotate'){let i=G.lead;for(let k=1;k<=n;k++){i=((G.lead+G.dir*k)%n+n)%n;if(!G.players[i].out)break}G.lead=i}
   else if(G.players[G.lead].out){G.lead=Math.max(0,nextIdx(G.lead))}
@@ -830,9 +835,9 @@ function draw(full){
   $('gTime').textContent=fmt(tEl);
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
-  const turns=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}${ph.t==='turns'?` · tour ${G.lap+1}/${ph.laps}`:''}`:G.mode==='simul'?`Manche ${G.roundN}`:`Tour ${p.turns+1} · manche ${G.roundN}${G.round==='laps'?` · tour de table ${G.lap+1}/${G.laps}`:''}`;
+  const turns=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}${ph.t==='turns'?` · tour ${G.lap+1}/${ph.laps}`:''}`:G.mode==='simul'?`Manche ${G.roundN}`:`Tour ${(G.tt||0)+1} · manche ${G.roundN}${G.round==='laps'?` · tour de table ${G.lap+1}/${G.laps}`:''}`;
   const L=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}`:G.rounds?`Manche ${G.roundN}/${G.rounds}`:`Manche ${G.roundN}`;
-  const Rt=ph&&ph.t==='turns'?`Tour ${G.lap+1}/${ph.laps}`:G.round==='laps'?`Tour ${G.lap+1}/${G.laps}`:G.mode==='simul'?'':`Tour ${p.turns+1}`;
+  const Rt=ph&&ph.t==='turns'?`Tour ${G.lap+1}/${ph.laps}`:G.round==='laps'?`Tour ${G.lap+1}/${G.laps}`:G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
   const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
