@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,7 +23,7 @@ android {
     // Clé de signature fixe (dépôt privé, appli perso) : chaque nouvel APK s'installe
     // par-dessus le précédent sans perdre réglages ni partie en cours.
     // Les secrets GitHub (variables TEMPO_*) restent prioritaires s'ils sont fournis.
-    val signingProps = java.util.Properties().apply {
+    val signingProps = Properties().apply {
         val f = rootProject.file("signing/keystore.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
