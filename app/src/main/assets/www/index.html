@@ -157,7 +157,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 /* overlays */
 .veil{position:absolute!important;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
 .veil.on{display:flex}
-#vPause{background:#0c0e13c4;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#vPause,#vInit{background:#0c0e13c4;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#vInit .orow{width:100%;border:0;font:inherit;color:inherit;cursor:pointer;padding:14px 16px;font-size:18px}#vInit .orow i{width:16px;height:16px;border-radius:50%;flex:none}#vInit .orow[aria-pressed=true]{box-shadow:inset 0 0 0 2px #f3f4f7}
 #vPause h1,#vAdmin h1{font-size:34px}
 .veil p{margin:0;color:var(--mute);max-width:300px}
 .play{width:120px;height:120px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;margin:18px 0}
@@ -279,8 +280,8 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .wrank b{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wrank span{font:700 17px var(--num)}
 .win .cta{max-width:330px;margin-top:22px;animation:rise .28s .3s both}
 .erank{margin-top:16px;max-width:none}.erank li{background:var(--panel);animation-duration:.3s}.erank li.w{background:var(--ink);color:var(--bg)}
-</style>
 <link rel="stylesheet" href="native.css">
+</style>
 </head>
 <body>
 <div class="phone" id="app">
@@ -395,6 +396,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div id="aPickBox" class="hidden" style="margin-top:12px;width:100%;max-width:340px"><p style="opacity:1;font-weight:700;margin-bottom:8px">Ordre de la manche suivante</p><div class="olist" id="aPick"></div></div>
       <div class="vrow"><button class="cta ghost" id="bAdminUndo">Annuler</button><button class="cta" id="bAdminOut">Reprendre</button></div>
     </div>
+    <div class="veil" id="vInit">
+      <h1>Initiative</h1>
+      <div class="olist" id="iList" style="width:100%;max-width:340px;margin-top:10px"></div>
+    </div>
     <div class="veil" id="vOrder">
       <h1>Ordre du tour</h1>
       <p>Le joueur du haut joue en premier dans la manche.</p>
@@ -475,17 +480,19 @@ const GAMES=[
   {id:'narak',mono:'Na',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
   {id:'dune',mono:'Du',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
   {id:'root',mono:'Ro',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
-  {id:'brass',mono:'Br',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
-  {id:'beast',mono:'Be',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'none',first:'fixed',adm:0,bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
+  {id:'brass',mono:'Br',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,eras:{2:10,3:9,4:8},first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
+  {id:'beast',mono:'Be',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'phases',unit:'Journée',draw:0,first:'fixed',adm:0,
+   phases:[{n:'Aube',t:'simul'},{n:'Jour',t:'passx'},{n:'Nuit',t:'admin'}],bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
   {id:'seti',mono:'Se',name:'SETI',bank:20,inc:10,nmax:4,n:4,rounds:5,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
   {id:'ark',mono:'AN',name:'Ark Nova',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#0c2c2a',a:'#86c64a',f:"'Montserrat',sans-serif",rule:'Une carte action par tour, pauses déclenchées par la piste.'},
-  {id:'hege',mono:'He',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
-  {id:'trick',mono:'Tr',name:'Trickerion',bank:25,inc:10,nmax:4,n:4,round:'pass',first:'rotate',adm:1,why:'Fin de tour de jeu',bg:'#180f26',a:'#dbae4c',f:"'Cinzel',serif",rule:'Affectation des personnages puis actions. Le premier joueur tourne.'},
-  {id:'arcs',mono:'Ar',name:'Arcs',bank:15,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#15120e',a:'#e7b45a',f:"'Josefin Sans',sans-serif",rule:'Levées de cartes, l\'initiative change de main. Chapitres gérés en admin.'},
-  {id:'arcsc',mono:'Ar²',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
+  {id:'hege',mono:'He',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',order:'hege',draw:0,adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
+  {id:'trick',mono:'Tr',name:'Trickerion',bank:25,inc:10,nmax:4,n:4,round:'phases',rounds:5,draw:1,first:'choose',adm:1,why:'Fin de tour de jeu',
+   phases:[{n:'Dés et initiative',t:'admin',order:1},{n:'Publicité',t:'turns',laps:1},{n:'Affectation',t:'simul'},{n:'Placement des personnages',t:'pass'},{n:'Représentations',t:'admin'},{n:'Fin du tour',t:'admin'}],bg:'#180f26',a:'#dbae4c',f:"'Cinzel',serif",rule:'5 tours de jeu. L\'ordre d\'initiative suit la Renommée.'},
+  {id:'arcs',mono:'Ar',name:'Arcs',bank:15,inc:10,nmax:4,n:3,round:'laps',laps:1,first:'init',chaps:5,adm:0,why:'Fin du chapitre',bg:'#15120e',a:'#e7b45a',f:"'Josefin Sans',sans-serif",rule:'Levées de cartes, l\'initiative change de main. Chapitres gérés en admin.'},
+  {id:'arcsc',mono:'Ar²',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'laps',laps:1,first:'init',chaps:5,adm:0,why:'Fin du chapitre',bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
   {id:'andro',mono:'AE',name:'Andromeda\'s Edge',bank:20,inc:10,nmax:5,n:3,round:'none',first:'fixed',adm:0,bg:'#130d27',a:'#f25ccb',f:"'Exo 2',sans-serif",rule:'Tours d\'action simples, sans manches.'},
-  {id:'sweet',mono:'Sw',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'Tours rapides, sans manches.'},
-  {id:'wland',mono:'WW',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'rotate',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
+  {id:'sweet',mono:'Sw',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'firstpass',adm:1,why:'Revenus',bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'5 manches, on joue jusqu\'à passer. Le premier à passer commence la manche suivante.'},
+  {id:'wland',mono:'WW',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'choose',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
   {id:'world',mono:'WO',name:'World Order',bank:25,inc:10,n:4,nmax:4,round:'phases',rounds:6,first:'choose',adm:1,why:'Fin de manche',
    phases:[
     {n:'Préparation',t:'admin',skip:[1],order:1,steps:['Piocher jusqu\'à 6 cartes','Révéler une carte Pays dans chaque région','Ordre du tour : le joueur qui a le moins de points choisit sa place en premier']},
@@ -521,8 +528,8 @@ const PAL={
 };
 /* estimation : T = tours par joueur, R = manches, A = min d'admin par manche, U = part de la banque réellement consommée */
 const EST={narak:{T:30,R:5,A:2},dune:{T:30,R:10,A:3},root:{T:10,R:0,A:0},brass:{T:18,R:18,A:1},beast:{T:12,R:0,A:0},seti:{T:30,R:5,A:2},ark:{T:40,R:0,A:0},
-  hege:{T:25,R:5,A:6},trick:{T:28,R:7,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:0,A:0},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},libre:{T:20,R:0,A:0}};
-function estimate(s){const e=EST[s.game]||EST.libre,U=.85;
+  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},libre:{T:20,R:0,A:0}};
+function estimate(s){let e=EST[s.game]||EST.libre;const U=.85,gd=gameOf(s.game);if(gd.eras){const r=2*(gd.eras[s.n]||8);e=Object.assign({},e,{T:r,R:r})}
   if(s.mode!=='bank'){const per=s.mode==='turn'?s.lim*.7:s.lim;const play=s.mode==='turn'?s.n*e.T*per:e.T*per;const adm=e.R*e.A*60;return {est:(play+adm)*1000,max:null}}
   const cap=s.bank*60+s.inc*e.T, adm=e.R*e.A*60;
   return {est:(s.n*cap*U+adm)*1000,max:(s.n*cap+adm)*1000,cap,adm,T:e.T}}
@@ -599,9 +606,11 @@ function renderSetup(){
     (S.round==='pass'?'Bouton « Passer » : le joueur sort de la manche. Quand tous ont passé, la manche se termine':`La manche se termine après ${S.laps} tour${S.laps>1?'s':''} de table`)+(S.adm?` et l'appli passe en temps admin (« ${S.why} »).`:'.');
   const gp=gameOf(S.game).phases;$('roundBox').classList.toggle('hidden',!!gp||S.game!=='libre');$('phNote').classList.toggle('hidden',!gp);
   $('ruleBox').classList.toggle('hidden',!!gp||S.game==='libre');
-  $('ruleNote').textContent=S.round==='pass'?`Selon les règles : la manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. Le premier joueur ${S.first==='rotate'?'tourne à chaque manche':'reste le même'}.`:
-    S.round==='laps'?`Selon les règles : la manche se termine après ${S.laps} tour${S.laps>1?'s':''} de table, puis temps admin « ${S.why} ». ${S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':''}`:'Selon les règles : les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment.';
-  if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':'tour par tour, '+d.laps+' tours'}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  {const g0=gameOf(S.game),nR=g0.eras?`Ère des canaux puis ère du rail, ${g0.eras[S.n]||8} manches chacune. `:g0.rounds?`${g0.rounds} manches. `:'';
+  const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
+  $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
+    S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
+  if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
@@ -687,10 +696,16 @@ function newGame(){
   G={name:S.name,game:S.game,mode:S.mode,inc:S.inc*1000,over:S.over,round:S.round,laps:S.laps,first:S.first,adm:S.adm,why:S.why,lim:S.lim*1000,bankMs,tick:(S.tick??60)*1000,mute:false,
     players:S.players.map((p,k)=>({id:k,name:p.name,c:p.c,r:p.r||'',left:bankMs,used:0,turns:0,out:false,passed:false})),
     active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,tt:0,hist:[],log:[],ended:false,pick:false,simEl:0};
-  const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds
-  /* premier joueur tiré au sort quand les règles ne le fixent pas (World Order : ordre choisi en Préparation) */
-  let first=-1;if(!G.phases&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
-  alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);
+  const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds;
+  if(gd.unit)G.unit=gd.unit;
+  if(gd.eras&&S.mode==='bank'){G.per=gd.eras[G.players.length]||8;G.rounds=2*G.per}
+  if(gd.chaps){G.chaps=gd.chaps;G.chap=1}
+  /* ordre imposé par les règles : Hegemony (classes), Beast (les Bêtes d'abord, dans l'ordre de la liste, puis les Chasseurs) */
+  if(gd.order==='hege'){const k=p=>'wmcs'.indexOf(hegeClass(p));G.players.sort((a,b)=>k(a)-k(b))}
+  if(S.game==='beast'){const b=p=>/^Bête/.test(p.r)?0:1;G.players.sort((x,y)=>b(x)-b(y))}
+  /* premier joueur tiré au sort quand les règles ne le fixent pas (World Order : ordre choisi en Préparation ; Hegemony, Beast : ordre imposé) */
+  let first=-1;if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
+  alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);if(first>=0&&G.phases)draw(true);
   if(first>=0)announce(`${G.players[first].name} commence`,'Premier joueur tiré au sort');
 }
 const save=()=>store.set('game',G);
@@ -699,7 +714,7 @@ function commit(now){
   const el=now-G.since;G.since=now;
   if(G.state==='run'){const p=G.players[G.active];if(G.mode==='bank')p.left-=el;p.used+=el}
   else if(G.state==='simul'){G.turnOff+=el;G.simEl+=el;G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=el;q.used+=el}})}
-  else{G.turnOff+=el;if(G.state==='admin'){G.adminMs+=el;G.adminSeg+=el}else G.pausedMs+=el}
+  else{G.turnOff+=el;if(G.state==='admin'){G.adminMs+=el;G.adminSeg+=el}else if(G.state==='pause')G.pausedMs+=el}
 }
 function curLeft(now){const p=G.players[G.active];if(G.mode==='bank')return p.left-(G.state==='run'?now-G.since:0);
   return G.lim-(now-G.turnStart-G.turnOff-(G.state!=='run'?now-G.since:0))}
@@ -727,7 +742,7 @@ function crossesLead(from,to){const n=G.players.length;let i=from;for(let k=0;k<
 function goTo(i,{auto=false,bonus=true,manual=false}={}){
   const now=Date.now();if(G.state!=='run')return;
   commit(now);pushHist(now);
-  const from=G.active;endTurn(G.players[from],bonus);
+  const from=G.active;endTurn(G.players[from],bonus);G.pc=0;
   if(G.mode==='simul'){G.roundN++;G.turnStart=now;G.turnOff=0;vib(18);flash();save();draw(true);return}
   // tour de table : +1 à chaque retour au premier joueur de la manche (qui peut tourner), remis à 0 à chaque manche
   if(!manual&&crossesLead(from,i))G.tt=(G.tt||0)+1;
@@ -739,14 +754,29 @@ function goTo(i,{auto=false,bonus=true,manual=false}={}){
   vib(auto?[60,40,60]:18);flash();save();draw(true);
 }
 function endRound(now){
-  lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;G.lap=0;G.tt=0;G.players.forEach(p=>p.passed=false);
+  lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;G.lap=0;G.tt=0;G.pc=0;G.players.forEach(p=>p.passed=false);
+  /* dernière manche jouée : feuille de score */
+  if(G.rounds&&G.roundN>G.rounds){G.roundN=G.rounds;G.turnStart=now;G.turnOff=0;openScore();return}
   const n=G.players.length;
   if(G.first==='rotate'){let i=G.lead;for(let k=1;k<=n;k++){i=((G.lead+G.dir*k)%n+n)%n;if(!G.players[i].out)break}G.lead=i}
-  else if(G.players[G.lead].out){G.lead=Math.max(0,nextIdx(G.lead))}
-  G.active=G.lead;G.turnStart=now;G.turnOff=0;G.pick=G.first==='choose';
+  else if(G.first==='firstpass'&&G.fp!=null){const k=G.players.findIndex(p=>pid(p)===G.fp);if(k>=0)G.lead=k}
+  if(G.players[G.lead].out){G.lead=Math.max(0,nextIdx(G.lead))}
+  G.fp=null;G.active=G.lead;G.turnStart=now;G.turnOff=0;G.pick=G.first==='choose';
   vib([40,60,40,60,120]);beep(520,.25);
-  if(G.adm||G.pick)setState('admin',`${G.why} · manche ${G.roundN-1} terminée`);else{flash();save();draw(true)}
+  if(G.first==='init'){setState('init');flash();return}
+  const why=G.per&&G.roundN-1===G.per?'Fin de l\'ère des canaux':`${G.why} · ${mLbl(G.roundN-1)} terminée`;
+  if(G.adm||G.pick)setState('admin',why);else{flash();save();draw(true)}
 }
+/* Arcs : fin de chapitre (depuis le menu), puis choix de l'initiative */
+function endChapter(now){
+  lg({k:'manche',t:now-G.start,m:G.roundN,chap:G.chap});G.turnStart=now;G.turnOff=0;
+  if(G.chap>=G.chaps){openScore();return}
+  G.chap++;G.roundN=1;G.lap=0;G.tt=0;G.pc=0;G.players.forEach(p=>p.passed=false);G.active=G.lead;G.initAfter=1;
+  vib([40,60,40,60,120]);beep(520,.25);setState('admin',`Fin du chapitre ${G.chap-1}`)
+}
+/* libellé de la manche : « Manche 2/5 », « Journée 3 », « Canaux · manche 4/8 » */
+function mLbl(r=G.roundN){if(G.per){const e=r>G.per?1:0;return `${e?'Rail':'Canaux'} · manche ${r-e*G.per}/${G.per}`}return `${G.unit||'Manche'} ${r}${G.rounds?'/'+G.rounds:''}`}
+const canPass=()=>{if(!G||G.mode==='simul')return false;const d=phase();return d?d.t==='pass'||d.t==='passx':G.round==='pass'};
 /* ---------- phases (jeux à phases, ex. World Order) ---------- */
 const phase=()=>G.phases&&G.phases[G.ph];
 function phaseOk(d){const r=G.roundN;if(d.skip&&d.skip.includes(r))return false;if(d.only&&!d.only.includes(r))return false;if(d.maxN&&G.players.length>d.maxN)return false;return true}
@@ -755,9 +785,9 @@ function startPhase(k){
   for(let guard=0;guard<40;guard++){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
-  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;
-  announce(d.n,`Manche ${G.roundN} sur ${G.rounds}`+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
-  if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`Manche ${G.roundN} · ${d.n}`);return}
+  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;G.pc=0;G.players.forEach(p=>p.passed=false);
+  announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
+  if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`${mLbl()} · ${d.n}`);return}
   if(d.t==='simul'){G.players.forEach(q=>q.done=!!q.out);G.simEl=0;G.state='simul';G.since=now;save();draw(true);return}
   G.lap=0;G.seqN=0;G.active=G.lead;if(G.players[G.active].out)G.active=Math.max(0,nextIdx(G.active));
   G.turnStart=now;G.turnOff=0;G.state='run';G.since=now;tk={};flash();save();draw(true);
@@ -769,13 +799,18 @@ function resume(){setState(G.back||'run')}
 function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(G.state!=='run')return;
   if(G.mode==='simul'){goTo(G.active);return}
   const i=nextIdx(G.active);
-  if(i<0){if(G.round==='pass'){passCur();return}goTo(G.active);return}
+  if(i<0){if(canPass()){passCur();return}goTo(G.active);return}
   goTo(i)}
+/* passer : définitif pour la manche (ou la phase « pass ») ; en phase « passx » (Beast, le Jour) on peut rejouer
+   ensuite, et la phase finit quand tous les joueurs ont passé à la suite */
 function passCur(){
-  const now=Date.now();if(G.state!=='run'||G.round!=='pass')return;
-  commit(now);pushHist(now);const p=G.players[G.active];endTurn(p,true);p.passed=true;{const e=G.log&&G.log[G.log.length-1];if(e&&e.k==='tour')e.passe=1}
+  const now=Date.now();if(G.state!=='run'||!canPass())return;
+  commit(now);pushHist(now);const p=G.players[G.active];endTurn(p,true);{const e=G.log&&G.log[G.log.length-1];if(e&&e.k==='tour')e.passe=1}
+  const d=phase();
+  if(d&&d.t==='passx'){G.pc=(G.pc||0)+1;if(G.pc>=G.players.filter(x=>!x.out).length){startPhase(G.ph+1);return}}
+  else{if(G.first==='firstpass'&&G.fp==null)G.fp=pid(p);p.passed=true}
   const i=nextIdx(G.active);
-  if(i<0){endRound(now);return}
+  if(i<0){if(d)startPhase(G.ph+1);else endRound(now);return}
   G.active=i;G.turnStart=now;G.turnOff=0;vib([20,40,20]);flash();save();draw(true);
 }
 function undo(){
@@ -813,17 +848,18 @@ function draw(full){
     const ni=nextIdx(G.active);
     $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':'';
     renderOthers();
-    const hp=G.round==='pass'&&G.mode!=='simul';$('bPass').classList.toggle('hidden',!hp);st.classList.add('haspass');
+    const hp=canPass();$('bPass').classList.toggle('hidden',!hp);st.classList.add('haspass');
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
     $('vAdmin').classList.toggle('on',G.state==='admin');
+    $('vInit').classList.toggle('on',G.state==='init');if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
     $('aWhy').textContent=G.why2||'Temps admin';
     $('aPickBox').classList.toggle('hidden',!G.pick);
     if(G.pick)$('aPick').innerHTML=orderRows(roundOrder());
     $('bAdminUndo').disabled=!G.hist.length;$('vOrder').classList.toggle('on',!!G.ord);if(G.ord)$('oList').innerHTML=orderRows(G.ord);
     $('mRev').classList.toggle('hidden',G.game!=='libre');
     $('mTick').textContent=G.mute?'Réactiver le tic-tac':'Couper le tic-tac';$('mTick').classList.toggle('hidden',!G.tick);
-    $('mRound').classList.toggle('hidden',G.round==='none'||G.mode==='simul');$('mRound').textContent=G.phases?'Passer à la phase suivante':'Terminer la manche maintenant';
+    $('mRound').classList.toggle('hidden',G.round==='none'||G.mode==='simul');$('mRound').textContent=G.phases?'Passer à la phase suivante':G.chaps?'Fin du chapitre':'Terminer la manche maintenant';
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
     if(sim()){const col='#c8f560';st.style.setProperty('--c',col);st.style.setProperty('--t','#0c0e13');$('gWho').textContent=d.n;$('gRole').textContent='';
@@ -836,9 +872,8 @@ function draw(full){
   $('gTime').textContent=fmt(tEl);
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
-  const turns=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}${ph.t==='turns'?` · tour ${G.lap+1}/${ph.laps}`:''}`:G.mode==='simul'?`Manche ${G.roundN}`:`Tour ${(G.tt||0)+1} · manche ${G.roundN}${G.round==='laps'?` · tour de table ${G.lap+1}/${G.laps}`:''}`;
-  const L=ph?`Manche ${G.roundN}/${G.rounds} · ${ph.n}`:G.rounds?`Manche ${G.roundN}/${G.rounds}`:`Manche ${G.roundN}`;
-  const Rt=ph&&ph.t==='turns'?`Tour ${G.lap+1}/${ph.laps}`:G.round==='laps'?`Tour ${G.lap+1}/${G.laps}`:G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
+  const L=G.chaps?`Chapitre ${G.chap}/${G.chaps}`:ph?`${mLbl()} · ${ph.n}`:mLbl();
+  const Rt=G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(ph.laps>1?`Tour ${G.lap+1}/${ph.laps}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
   const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
@@ -856,7 +891,7 @@ function drawSim(now,full){
   $('gTime').textContent=fmt(el);
   const left=G.players.filter(q=>!q.done&&!q.out).length;
   $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours`:'Tout le monde a fini';
-  const sh='s'+G.roundN+G.ph;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>Manche ${G.roundN}/${G.rounds}</span><span>En simultané</span>`;$('gSteps').textContent=''}
+  const sh='s'+G.roundN+G.ph;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>En simultané</span>`;$('gSteps').textContent=''}
   $('ring').style.strokeDashoffset=0;const st=$('stage');st.classList.add('simview');st.classList.remove('neg','low','crit');
   for(const b of $('others').querySelectorAll('.op')){const q=G.players[+b.dataset.i];const v=q.left-(q.done||q.out?0:live);const sp=b.querySelector('span');sp.textContent=fmt(v);sp.className=v<0?'neg':''}
   $('gClock').textContent=`${fmt(played(now))} de partie`;$('gAdm').textContent=`admin ${fmt(G.adminMs)}`;
@@ -899,7 +934,9 @@ $('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmedia
 $('bPlay').onclick=resume;
 $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
 $('bAdmin').onclick=()=>{const now=Date.now();commit(now);pushHist(now);setState('admin','Temps admin')};
-$('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else resume()};
+$('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
+/* Arcs : qui a l'initiative pour la manche suivante (sans temps admin) */
+$('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.turnStart=now;G.turnOff=0;tk={};alerted={};setState('run');flash()};
 // ---- turn order ----
 // order of play for the round, starting from the leader, as player indexes
 function roundOrder(){const n=G.players.length,o=[];for(let k=0;k<n;k++)o.push(((G.lead+G.dir*k)%n+n)%n);return o}
@@ -923,7 +960,7 @@ $('mClose').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 $('mTick').onclick=()=>{G.mute=!G.mute;save();closeSheet()};
 $('mRev').onclick=()=>{G.dir*=-1;save();closeSheet();draw(true)};
-$('mRound').onclick=()=>{$('sheet').classList.remove('on');if(G.phases){const now=Date.now();G.state=G.back||'run';G.since=now;commit(now);pushHist(now);if(G.state==='run')endTurn(G.players[G.active],true);startPhase(G.ph+1);return}const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endRound(now)};
+$('mRound').onclick=()=>{$('sheet').classList.remove('on');if(G.chaps){const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endChapter(now);return}if(G.phases){const now=Date.now();G.state=G.back||'run';G.since=now;commit(now);pushHist(now);if(G.state==='run')endTurn(G.players[G.active],true);startPhase(G.ph+1);return}const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endRound(now)};
 $('mEnd').onclick=()=>{$('sheet').classList.remove('on');openScore()};
 $('mQuit').onclick=()=>{$('sheet').classList.remove('on');G.ended=true;save();home()};
 document.addEventListener('keydown',e=>{if(screen!=='game')return;if(e.key==='p'||e.key==='P')setState(G.state==='pause'?'run':'pause');if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
@@ -1187,6 +1224,7 @@ function confetti(cols,second){const cv=$('confetti'),w=cv.clientWidth,h=cv.clie
   if(!second){cv.width=w*dpr;cv.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);confetti.ps=[]}
   const ps=confetti.ps||(confetti.ps=[]);
   for(let i=0;i<110;i++){const side=second?(i%2?1:-1):0,a=second?-Math.PI/2+side*(.35+Math.random()*.5):-Math.PI/2+(Math.random()-.5)*2.2,v=8+Math.random()*10;
+<script src="native.js"></script>
     ps.push({x:second?(side<0?0:w):w/2,y:second?h*.75:h*.36,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.3,vr:(Math.random()-.5)*.5,s:6+Math.random()*7,c:cols[i%cols.length],t:0})}
   if(confetti.raf)return;
   const step=()=>{x.clearRect(0,0,w,h);let alive=0;
@@ -1224,6 +1262,5 @@ window.claude?.hot?.snapshot?.(()=>({G,S,screen}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script src="native.js"></script>
 </body>
 </html>
