@@ -1,5 +1,5 @@
 /* Ajustements propres à l'appli Android (la page reste identique au prototype) */
-body{display:block;background:#0c0e13;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body{display:block;background:#08090c;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 /* plein écran : pas de cadre de téléphone, même sur tablette */
 .phone{width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important}
