@@ -413,7 +413,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div class="vrow"><button class="cta ghost" id="bAdminUndo">Annuler</button><button class="cta" id="bAdminOut">Reprendre</button></div>
     </div>
     <div class="veil" id="vInit">
-      <h1>Initiative</h1>
+      <h1 id="iTitle">Initiative</h1>
       <div class="olist" id="iList" style="width:100%;max-width:340px;margin-top:10px"></div>
     </div>
     <div class="veil" id="vOrder">
@@ -494,7 +494,7 @@ const MODES={
    first: fixed | rotate | choose. adm: temps admin auto en fin de manche. */
 const GAMES=[
   {id:'narak',mono:'Na',name:'Les Ruines Perdues de Narak',short:'Narak',bank:15,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'rotate',adm:1,why:'Fin de manche',bg:'#10302a',a:'#e3b04b',f:"'Cinzel',serif",rule:'5 manches, une action par tour, on passe quand on a fini.'},
-  {id:'dune',mono:'Du',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
+  {id:'dune',mono:'Du',name:'Dune Imperium Insurrection',short:'Dune',ns:[2,3,4,6],ask:1,bank:20,inc:10,n:4,nmax:6,round:'pass',first:'rotate',adm:1,why:'Conflit et fin de manche',bg:'#24160a',a:'#f08a2a',f:"'Marcellus',serif",rule:'Tours d\'agent, puis révélation qui fait passer. Conflit en fin de manche.'},
   {id:'root',mono:'Ro',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
   {id:'brass',mono:'Br',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,eras:{2:10,3:9,4:8},first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
   {id:'beast',mono:'Be',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'phases',unit:'Journée',draw:0,first:'fixed',adm:0,
@@ -720,7 +720,7 @@ function newGame(){
   if(gd.order==='hege'){const k=p=>'wmcs'.indexOf(hegeClass(p));G.players.sort((a,b)=>k(a)-k(b))}
   if(S.game==='beast'){const b=p=>/^Bête/.test(p.r)?0:1;G.players.sort((x,y)=>b(x)-b(y))}
   /* premier joueur tiré au sort quand les règles ne le fixent pas (World Order : ordre choisi en Préparation ; Hegemony, Beast : ordre imposé) */
-  let first=-1;if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
+  let first=-1;if(gd.ask&&G.players.length>1){G.state='init';G.askStart=1}else if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
   alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);if(first>=0&&G.phases)draw(true);
   if(first>=0)announce(`${G.players[first].name} commence`,'Premier joueur tiré au sort');
 }
@@ -872,7 +872,7 @@ function draw(full){
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
     $('vAdmin').classList.toggle('on',G.state==='admin');
-    $('vInit').classList.toggle('on',G.state==='init');if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
+    $('vInit').classList.toggle('on',G.state==='init');$('iTitle').textContent=G.askStart?'Qui commence ?':'Initiative';if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
     $('aWhy').textContent=G.why2||'Temps admin';
     $('aPickBox').classList.toggle('hidden',!G.pick);
     if(G.pick)$('aPick').innerHTML=orderRows(roundOrder());
@@ -957,7 +957,7 @@ $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
 $('bAdmin').onclick=()=>{const now=Date.now();commit(now);pushHist(now);setState('admin','Temps admin')};
 $('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
 /* Arcs : qui a l'initiative pour la manche suivante (sans temps admin) */
-$('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.turnStart=now;G.turnOff=0;tk={};alerted={};setState('run');flash()};
+$('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.askStart=0;G.turnStart=now;G.turnOff=0;tk={};alerted={};setState('run');flash()};
 // ---- turn order ----
 // order of play for the round, starting from the leader, as player indexes
 function roundOrder(){const n=G.players.length,o=[];for(let k=0;k<n;k++)o.push(((G.lead+G.dir*k)%n+n)%n);return o}
