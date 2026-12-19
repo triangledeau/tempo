@@ -509,7 +509,8 @@ const GAMES=[
   {id:'arcsc',mono:'Ar²',name:'Arcs : Les Confins Dévastés',short:'Arcs campagne',bank:25,inc:10,nmax:4,n:3,round:'laps',laps:1,first:'init',chaps:5,adm:0,why:'Fin du chapitre',bg:'#1e0f0c',a:'#e8613e',f:"'Josefin Sans',sans-serif",rule:'Campagne : actes plus longs, mêmes levées de cartes.'},
   {id:'andro',mono:'AE',name:'Andromeda\'s Edge',bank:20,inc:10,nmax:5,n:3,round:'none',first:'fixed',adm:0,bg:'#130d27',a:'#f25ccb',f:"'Exo 2',sans-serif",rule:'Tours d\'action simples, sans manches.'},
   {id:'sweet',mono:'Sw',name:'Sweetlands',bank:12,inc:5,nmax:4,n:3,rounds:5,round:'pass',first:'firstpass',adm:1,why:'Revenus',bg:'#2c1633',a:'#ff92cb',f:"'Fredoka',sans-serif",rule:'5 manches, on joue jusqu\'à passer. Le premier à passer commence la manche suivante.'},
-  {id:'wland',mono:'WW',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'pass',first:'choose',adm:1,why:'Bataille et décompte',bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'Draft et actions, puis bataille en fin de manche.'},
+  {id:'wland',mono:'WW',name:'Wonderland\'s War',bank:20,inc:10,n:4,nmax:5,rounds:3,round:'phases',first:'choose',adm:1,why:'Bataille et décompte',
+   phases:[{n:'Premier joueur',t:'first'},{n:'Thé',t:'pass'},{n:'Guerre',t:'admin'}],bg:'#180d13',a:'#e43a4f',f:"'Cormorant Garamond',serif",rule:'3 manches : Thé, puis Guerre.'},
   {id:'world',mono:'WO',name:'World Order',bank:25,inc:10,n:4,nmax:4,round:'phases',rounds:6,first:'choose',adm:1,why:'Fin de manche',
    phases:[
     {n:'Préparation',t:'admin',skip:[1],order:1,steps:['Piocher jusqu\'à 6 cartes','Révéler une carte Pays dans chaque région','Ordre du tour : le joueur qui a le moins de points choisit sa place en premier']},
@@ -627,7 +628,7 @@ function renderSetup(){
   const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
   $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
     S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
-  if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
@@ -803,6 +804,7 @@ function startPhase(k){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
   G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;G.pc=0;G.players.forEach(p=>p.passed=false);
+  if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
   if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`${mLbl()} · ${d.n}`);return}
   if(d.t==='simul'){G.players.forEach(q=>{q.done=!!q.out;q.simAt=undefined});G.simEl=0;G.rep=1;G.state='simul';G.since=now;save();draw(true);return}
@@ -960,7 +962,8 @@ $('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushH
 /* Arcs : la manche est déjà close, on termine le chapitre depuis l'écran Initiative */
 $('iChap').onclick=()=>{if(G.state!=='init'||!G.chaps)return;const now=Date.now();commit(now);pushHist(now);G.roundN=Math.max(1,G.roundN-1);endChapter(now,true)};
 /* Arcs : qui a l'initiative pour la manche suivante (sans temps admin) */
-$('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.askStart=0;G.turnStart=now;G.turnOff=0;tk={};alerted={};setState('run');flash()};
+$('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.askStart=0;G.turnStart=now;G.turnOff=0;tk={};alerted={};
+  if(G.firstPh){G.firstPh=0;pushHist(now);startPhase(G.ph+1);return}setState('run');flash()};
 // ---- turn order ----
 // order of play for the round, starting from the leader, as player indexes
 function roundOrder(){const n=G.players.length,o=[];for(let k=0;k<n;k++)o.push(((G.lead+G.dir*k)%n+n)%n);return o}
