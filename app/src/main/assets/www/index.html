@@ -29,15 +29,15 @@ h2{font:600 15px/1.2 'Inter Tight';color:var(--mute);margin:26px 0 10px}
 .resume{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:14px 16px;border-radius:20px;background:var(--acc);color:var(--bg);text-align:left}
 .resume b{display:block;font-size:17px}.resume span{font-size:14px;opacity:.7}
 .resume i{margin-left:auto;font:700 22px var(--num);font-style:normal}
-.games{display:flex;flex-direction:column;gap:8px}
-.game{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;height:86px;padding:0 18px 0 40%;border-radius:20px;background:#13161d;overflow:hidden;text-align:right;animation:rise .32s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .12s}
+.games{display:flex;flex-direction:column;gap:6px}
+.game{position:relative;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:5px;height:62px;padding:0 16px 0 40%;border-radius:16px;background:#13161d;overflow:hidden;text-align:right;animation:rise .32s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .12s}
 .game:active{transform:scale(.975)}
 .game .vis{position:absolute;inset:0;background-size:cover;background-position:left center}
 .game .vis.fb{background:radial-gradient(70% 140% at 14% 50%,color-mix(in srgb,var(--a) 42%,transparent),transparent 70%),var(--bg2)}
-.game .vis.fb::after{content:attr(data-m);position:absolute;left:18px;top:50%;transform:translateY(-50%);font:700 50px/1 var(--num);letter-spacing:-.04em;color:var(--a);opacity:.95}
+.game .vis.fb::after{content:attr(data-m);position:absolute;left:18px;top:50%;transform:translateY(-50%);font:700 36px/1 var(--num);letter-spacing:-.04em;color:var(--a);opacity:.95}
 .game .shade{position:absolute;inset:0;background:linear-gradient(90deg,#13161d00 0%,#13161d00 22%,#13161dc8 50%,#13161d 66%)}
-.game b{position:relative;font:700 18px/1.15 'Inter Tight';color:#fff;max-width:100%}
-.game .dots{position:relative;display:flex;justify-content:flex-end}.game .dots i{width:13px;height:13px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 2px #13161d}
+.game b{position:relative;font:700 16px/1.05 'Inter Tight';color:#fff;max-width:100%}
+.game .dots{position:relative;display:flex;justify-content:flex-end}.game .dots i{width:11px;height:11px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 2px #13161d}
 /* recadrage du visuel de boîte */
 #artV{background:#0c0e13f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #artV h1{font-size:28px}
