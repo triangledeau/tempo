@@ -882,7 +882,7 @@ function draw(full){
     $('mRound').classList.toggle('hidden',G.round==='none'||G.mode==='simul');$('mRound').textContent=G.phases?'Passer à la phase suivante':G.chaps?'Fin du chapitre':'Terminer la manche maintenant';
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
-    if(sim()){const col='#c8f560';st.style.setProperty('--c',col);st.style.setProperty('--t','#0c0e13');$('gWho').textContent=d.n;$('gRole').textContent='';
+    if(sim()){const col='#2b2e35';st.style.setProperty('--c',col);st.style.setProperty('--t','#f3f4f7');$('gWho').textContent=d.n;$('gRole').textContent='';
       $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
     $('pInfo').textContent=`Partie : ${fmt(played(now))} · admin : ${fmt(G.adminMs)}`;
   }
