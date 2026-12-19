@@ -149,6 +149,20 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 .op em{font-style:normal;font-size:12px;color:var(--mute);margin-left:6px;font-weight:600}
 .op.out,.op.ps{opacity:.42}.op.out span{text-decoration:line-through}
 .op .neg{color:var(--red)}
+/* phases simultanées : bloc global réduit, grandes tuiles colorées tant que le joueur n'a pas fini */
+#game.simlay .stage{flex:0 0 auto;height:min(290px,38%);padding:74px 0 70px;justify-content:center}
+#game.simlay .ring,#game.simlay .hint{display:none}
+#game.simlay .time{font-size:clamp(48px,14vw,64px);margin:2px 0}
+#game.simlay .bankl{font-size:17px;margin:0}
+#game.simlay .bigb{bottom:12px}#game.simlay .passb{height:48px;font-size:17px;padding:0 20px}
+#game.simlay .others{flex:1;max-height:none;grid-auto-rows:minmax(84px,1fr);padding-bottom:2px}
+.others.sim .op{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:14px 16px;border-radius:22px;background:var(--pc);color:var(--pt);backdrop-filter:none;-webkit-backdrop-filter:none}
+.others.sim .op i{display:none}
+.others.sim .op b{font-size:19px;font-weight:700;max-width:100%}
+.others.sim .op span{font-size:24px}
+.others.sim .op em{display:block;margin:0;color:inherit;opacity:.75;font-size:13px}
+.others.sim .op.ps{background:var(--panel);color:var(--ink);opacity:.5}
+.others.sim .op .neg{color:inherit;text-decoration:underline}
 .acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .act{height:62px;border-radius:18px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .act svg{width:22px;height:22px;color:var(--ink)}
@@ -910,9 +924,10 @@ const played=now=>now-G.start-G.pausedMs-(G.state==='pause'?now-G.since:0);
 function renderOthers(){
   const ni=G.mode==='simul'?-1:nextIdx(G.active);
   const n=G.players.length,order=[];if(sim()){for(let k=0;k<n;k++)order.push(((G.lead+k)%n+n)%n)}else for(let k=1;k<n;k++)order.push(((G.active+G.dir*k)%n+n)%n);
-  $('others').innerHTML=order.map(i=>{const q=G.players[i];if(sim())return `<button class="op${q.done?' ps':''}${q.out?' out':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span>${fmt(q.left)}</span><em>${q.done?'fini ✓':'en cours'}</em></div></button>`;const v=G.mode==='bank'?q.left:q.used;
+  $('others').innerHTML=order.map(i=>{const q=G.players[i];if(sim())return `<button class="op${q.done?' ps':''}${q.out?' out':''}" data-i="${i}" style="--pc:${q.c};--pt:${light(q.c)?'#0c0e13':'#fff'}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span>${fmt(q.left)}</span><em>${q.done?'fini ✓':'en cours'}</em></div></button>`;const v=G.mode==='bank'?q.left:q.used;
     return `<button style="animation-delay:${order.indexOf(i)*35}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span class="${v<0?'neg':''}">${fmt(v)}</span>${q.passed?'<em>a passé</em>':i===G.lead&&G.round!=='none'?'<em>1er</em>':''}</div></button>`}).join('');
-  const m=sim()?n:n-1;$('others').style.setProperty('--cols',m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',m===3||m>4);
+  const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
+  $('others').classList.toggle('sim',sim());$('game').classList.toggle('simlay',sim());
   $('others').classList.toggle('hidden',G.mode==='simul');
 }
 function alerts(left){
