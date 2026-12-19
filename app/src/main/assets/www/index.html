@@ -180,10 +180,12 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #vAdmin .cta.ghost{background:#00000020;color:inherit}
 #vOrder{background:var(--gbg);z-index:7}
 .steps{margin:4px 0 0;padding:0 0 0 22px;text-align:left;max-width:320px;font-weight:600;line-height:1.35}.steps:empty{display:none}.steps li{margin:6px 0}
-.ann{position:absolute!important;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#0c0e13ee,#0c0e1399 70%,transparent)}
-.ann b{font:700 40px/1.05 var(--num);color:var(--acc);text-align:center;padding:0 20px}.ann span{font-weight:600;color:var(--ink);opacity:.8}
-.ann.on{animation:ann 1.5s cubic-bezier(.2,.9,.3,1) forwards}.ann.on b{animation:annb 1.5s cubic-bezier(.2,.9,.3,1.3) forwards}
-@keyframes ann{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}@keyframes annb{0%{transform:scale(.7) translateY(20px)}18%{transform:none}100%{transform:scale(1.04)}}
+.ann{position:absolute!important;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none;opacity:0;background:#0c0e13b8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.annc{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:340px;padding:26px 22px 24px;border-radius:28px;background:#171a22;box-shadow:0 18px 50px #00000080,inset 0 0 0 1px #ffffff14;text-align:center}
+.annc span{font:700 13px/1 'Inter Tight';letter-spacing:.08em;text-transform:uppercase;color:var(--acct);background:var(--acc);padding:7px 12px;border-radius:99px}
+.annc b{font:700 34px/1.08 var(--num);color:var(--ink);letter-spacing:-.01em}
+.ann.on{animation:ann 1.6s cubic-bezier(.2,.9,.3,1) forwards}.ann.on .annc{animation:annc 1.6s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes ann{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes annc{0%{transform:translateY(24px) scale(.94)}16%{transform:none}80%{transform:none}100%{transform:translateY(-10px)}}
 .toast{position:absolute!important;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:340px}
@@ -407,7 +409,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
       <div class="vrow"><button class="cta ghost" id="oCancel">Annuler</button><button class="cta" id="oOk">Valider</button></div>
     </div>
     <div class="toast" id="toast"></div>
-    <div class="ann" id="ann"><b></b><span></span></div>
+    <div class="ann" id="ann"><div class="annc"><span></span><b></b></div></div>
     <div class="sheet" id="sheet"><div>
       <button id="mTick">Couper le tic-tac</button>
       <button id="mOrder">Changer l'ordre du tour</button>
@@ -482,7 +484,7 @@ const GAMES=[
   {id:'root',mono:'Ro',name:'Root',bank:20,inc:10,n:4,nmax:6,round:'none',first:'fixed',adm:0,bg:'#22301c',a:'#f39a3b',f:"'Patua One',serif",rule:'Tours complets par faction (aube, jour, crépuscule), sans manches.'},
   {id:'brass',mono:'Br',name:'Brass Birmingham',short:'Brass',bank:20,inc:10,nmax:4,n:4,round:'laps',laps:1,eras:{2:10,3:9,4:8},first:'choose',adm:1,why:'Revenus et ordre du tour',bg:'#24170f',a:'#cfa052',f:"'Playfair Display',serif",rule:'Deux actions par tour. L\'ordre change à chaque manche selon l\'argent dépensé.'},
   {id:'beast',mono:'Be',name:'Beast',bank:20,inc:10,n:3,nmax:5,round:'phases',unit:'Journée',draw:0,first:'fixed',adm:0,
-   phases:[{n:'Aube',t:'simul'},{n:'Jour',t:'passx'},{n:'Nuit',t:'admin'}],bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
+   phases:[{n:'Aube',t:'simul',reps:{2:4,3:4,4:3,5:4},rl:'Draft'},{n:'Jour',t:'passx'},{n:'Nuit',t:'admin'}],bg:'#11171f',a:'#d8283a',f:"'Oswald',sans-serif",rule:'La Bête contre les chasseurs. À 5 joueurs, deux bêtes.'},
   {id:'seti',mono:'Se',name:'SETI',bank:20,inc:10,nmax:4,n:4,rounds:5,round:'pass',first:'rotate',adm:1,why:'Revenus de fin de manche',bg:'#070c20',a:'#62d6ff',f:"'Orbitron',sans-serif",rule:'5 manches, on passe quand on a fini, revenus en fin de manche.'},
   {id:'ark',mono:'AN',name:'Ark Nova',bank:25,inc:10,nmax:4,n:3,round:'none',first:'fixed',adm:0,bg:'#0c2c2a',a:'#86c64a',f:"'Montserrat',sans-serif",rule:'Une carte action par tour, pauses déclenchées par la piste.'},
   {id:'hege',mono:'He',name:'Hegemony',bank:25,inc:15,nmax:4,n:4,rounds:5,round:'laps',laps:5,first:'fixed',order:'hege',draw:0,adm:1,why:'Production, élections, score',bg:'#161616',a:'#e0362c',f:"'Bebas Neue',sans-serif",rule:'5 actions par joueur et par manche, puis phases de production et de politique.'},
@@ -788,12 +790,16 @@ function startPhase(k){
   G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;G.pc=0;G.players.forEach(p=>p.passed=false);
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
   if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`${mLbl()} · ${d.n}`);return}
-  if(d.t==='simul'){G.players.forEach(q=>q.done=!!q.out);G.simEl=0;G.state='simul';G.since=now;save();draw(true);return}
+  if(d.t==='simul'){G.players.forEach(q=>{q.done=!!q.out;q.simAt=undefined});G.simEl=0;G.rep=1;G.state='simul';G.since=now;save();draw(true);return}
   G.lap=0;G.seqN=0;G.active=G.lead;if(G.players[G.active].out)G.active=Math.max(0,nextIdx(G.active));
   G.turnStart=now;G.turnOff=0;G.state='run';G.since=now;tk={};flash();save();draw(true);
 }
 function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.players[i];commit(now);pushHist(now);q.done=!q.done;q.simAt=q.done?G.simEl:undefined;vib(18);
-  if(G.players.every(x=>x.done||x.out)){startPhase(G.ph+1);return}save();draw(true)}
+  if(G.players.every(x=>x.done||x.out)){
+    /* phase simultanée en plusieurs tours (Beast : tours de draft de l'Aube) */
+    const N=repsOf(phase());if(N&&(G.rep||1)<N){closeSeg(now,true);G.rep=(G.rep||1)+1;G.players.forEach(x=>{x.done=!!x.out;x.simAt=undefined});vib([30,50,30]);beep(620,.12);save();draw(true);return}
+    startPhase(G.ph+1);return}save();draw(true)}
+const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
 function announce(t,sub){const a=$('ann');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');vib([30,50,30]);beep(620,.18)}
 function resume(){setState(G.back||'run')}
 function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(G.state!=='run')return;
@@ -891,7 +897,7 @@ function drawSim(now,full){
   $('gTime').textContent=fmt(el);
   const left=G.players.filter(q=>!q.done&&!q.out).length;
   $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours`:'Tout le monde a fini';
-  const sh='s'+G.roundN+G.ph;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>En simultané</span>`;$('gSteps').textContent=''}
+  const N=repsOf(phase()),sh='s'+G.roundN+G.ph+'.'+(G.rep||1);if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>${N?`${esc(phase().rl||'Tour')} ${G.rep||1}/${N}`:'En simultané'}</span>`;$('gSteps').textContent=''}
   $('ring').style.strokeDashoffset=0;const st=$('stage');st.classList.add('simview');st.classList.remove('neg','low','crit');
   for(const b of $('others').querySelectorAll('.op')){const q=G.players[+b.dataset.i];const v=q.left-(q.done||q.out?0:live);const sp=b.querySelector('span');sp.textContent=fmt(v);sp.className=v<0?'neg':''}
   $('gClock').textContent=`${fmt(played(now))} de partie`;$('gAdm').textContent=`admin ${fmt(G.adminMs)}`;
