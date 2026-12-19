@@ -415,6 +415,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
     <div class="veil" id="vInit">
       <h1 id="iTitle">Initiative</h1>
       <div class="olist" id="iList" style="width:100%;max-width:340px;margin-top:10px"></div>
+      <button class="cta" id="iChap" style="width:100%;max-width:340px;margin-top:18px;min-height:60px;font-size:19px;background:#f3f4f7;color:#12141a">Fin du chapitre</button>
     </div>
     <div class="veil" id="vOrder">
       <h1>Ordre du tour</h1>
@@ -784,8 +785,8 @@ function endRound(now){
   if(G.adm||G.pick)setState('admin',why);else{flash();save();draw(true)}
 }
 /* Arcs : fin de chapitre (depuis le menu), puis choix de l'initiative */
-function endChapter(now){
-  lg({k:'manche',t:now-G.start,m:G.roundN,chap:G.chap});G.turnStart=now;G.turnOff=0;
+function endChapter(now,logged){
+  if(!logged)lg({k:'manche',t:now-G.start,m:G.roundN,chap:G.chap});else{const e=G.log&&G.log[G.log.length-1];if(e&&e.k==='manche')e.chap=G.chap}G.turnStart=now;G.turnOff=0;
   if(G.chap>=G.chaps){openScore();return}
   G.chap++;G.roundN=1;G.lap=0;G.tt=0;G.pc=0;G.players.forEach(p=>p.passed=false);G.active=G.lead;G.initAfter=1;
   vib([40,60,40,60,120]);beep(520,.25);setState('admin',`Fin du chapitre ${G.chap-1}`)
@@ -872,7 +873,7 @@ function draw(full){
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
     $('vAdmin').classList.toggle('on',G.state==='admin');
-    $('vInit').classList.toggle('on',G.state==='init');$('iTitle').textContent=G.askStart?'Qui commence ?':'Initiative';if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
+    $('vInit').classList.toggle('on',G.state==='init');$('iTitle').textContent=G.askStart?'Qui commence ?':'Initiative';$('iChap').classList.toggle('hidden',!G.chaps||!!G.askStart);if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
     $('aWhy').textContent=G.why2||'Temps admin';
     $('aPickBox').classList.toggle('hidden',!G.pick);
     if(G.pick)$('aPick').innerHTML=orderRows(roundOrder());
@@ -956,6 +957,8 @@ $('bPlay').onclick=resume;
 $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
 $('bAdmin').onclick=()=>{const now=Date.now();commit(now);pushHist(now);setState('admin','Temps admin')};
 $('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
+/* Arcs : la manche est déjà close, on termine le chapitre depuis l'écran Initiative */
+$('iChap').onclick=()=>{if(G.state!=='init'||!G.chaps)return;const now=Date.now();commit(now);pushHist(now);G.roundN=Math.max(1,G.roundN-1);endChapter(now,true)};
 /* Arcs : qui a l'initiative pour la manche suivante (sans temps admin) */
 $('iList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b||G.state!=='init')return;const now=Date.now();commit(now);G.lead=G.active=+b.dataset.i;G.askStart=0;G.turnStart=now;G.turnOff=0;tk={};alerted={};setState('run');flash()};
 // ---- turn order ----
