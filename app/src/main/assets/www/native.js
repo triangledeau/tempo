@@ -20,6 +20,7 @@
     if(on('vTie')){$('tieBack').click();return true}
     if(visible('score')){$('bBackS').click();return true}
     if(visible('setup')){$('bBack1').click();return true}
+    if(visible('lib')){$('bBackLib').click();return true}
     if(visible('game')){$('bMenu').click();return true}
     if(visible('end')){$('bHome').click();return true}
     return false
