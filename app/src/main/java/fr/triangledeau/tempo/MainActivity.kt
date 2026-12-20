@@ -137,6 +137,6 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        val BG = Color.parseColor("#08090C")
+        val BG = Color.parseColor("#09090B")
     }
 }
