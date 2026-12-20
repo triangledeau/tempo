@@ -749,7 +749,7 @@ $('bBack1').onclick=home;
 /* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
 const AW=1000;let crop=null;
 /* visuels de boîte embarqués (photos d'Antoine) ; une photo importée les remplace */
-const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast'];
+const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet'];
 const artOf=id=>store.get('art.'+id)||(BOX.includes(id)?'box/'+id+'.jpg':null);
 function artHead(){const art=artOf(S.game),h=$('sHead');h.style.background=art?`linear-gradient(#0c0e1370,#0c0e13e8 62%,#0c0e13),url(${art}) left center/cover`:''}
 $('bArt').onclick=()=>{$('artFile').value='';$('artFile').click()};
