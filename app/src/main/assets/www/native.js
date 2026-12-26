@@ -15,6 +15,7 @@
     if(on('artV')){$('artCancel').click();return true}
     if(on('cSheet')){$('cSheet').classList.remove('on');return true}
     if(on('sheet')){$('mClose').click();return true}
+    if(on('vSolve')){$('svBack').click();return true}
     if(on('vOrder')){$('oCancel').click();return true}
     if(on('win')){$('bWinGo').click();return true}
     if(on('vTie')){$('tieBack').click();return true}
