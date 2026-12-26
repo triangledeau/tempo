@@ -1164,6 +1164,66 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
 #vAdmin .orow small{color:#11131a;opacity:.55}
 #vAdmin .orow.drag{background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.18)}
 
+/* CS Files : étapes guidées avec rappel des règles */
+#vGuide{display:none;flex:1;min-height:0;flex-direction:column;padding:12px 10px 0}
+#game.guiding #vGuide{display:flex}
+#game.guiding .stage,#game.guiding .others,#game.guiding #bAdmin{display:none}
+.ghead{padding:4px 6px 12px}
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gtop span{font:700 13px/1 'Inter Tight';padding:8px 13px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,var(--s1));border:1px solid color-mix(in srgb,var(--acc) 34%,transparent)}
+.gtop b{font:700 20px/1 var(--num);font-variant-numeric:tabular-nums}
+.ghead h1{font-size:28px;line-height:1.08;letter-spacing:-.03em;margin:14px 0 0}
+.ghead p{margin:6px 0 0;color:var(--mute);font-size:14.5px;line-height:1.4}
+.gbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:9px;padding-bottom:12px}
+.gbody::-webkit-scrollbar{display:none}
+.gbody>*{flex:none}
+.gc{padding:14px 15px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.gc h2{margin:0 0 9px}
+.gc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.gc li{position:relative;padding-left:17px;font-size:15.5px;line-height:1.42}
+.gc li::before{content:"";position:absolute;left:1px;top:.56em;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.gc.tip{background:color-mix(in srgb,var(--acc) 9%,var(--s1));border-color:color-mix(in srgb,var(--acc) 28%,transparent)}
+.grole{display:flex;gap:12px;align-items:baseline}
+.grole+.grole{margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+.grole>b{font:700 17px/1.2 var(--num);color:var(--acc);min-width:20px}
+.grole div b{display:block;font-size:15.5px}
+.grole div span{display:block;color:var(--mute);font-size:14.5px;line-height:1.42;margin-top:2px}
+.gline{display:block;width:100%;text-align:left;padding:13px 15px;border-radius:18px;background:var(--s1);border:1px solid var(--line);color:var(--ink);opacity:.5;transition:opacity .15s}
+.gline b{display:block;font-size:16px;line-height:1.35}
+.gline span{display:none;color:var(--mute);font-size:14.5px;line-height:1.42;margin-top:6px}
+.gline.on{opacity:1;background:color-mix(in srgb,var(--acc) 13%,var(--s1));border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.gline.on b{font-size:20px}
+.gline.on span{display:block}
+.gpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gpick button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 12px;border-radius:14px;background:var(--s2);border:1px solid var(--line);color:var(--ink);font:600 15px/1.15 'Inter Tight';text-align:left;overflow:hidden}
+.gpick button i{width:12px;height:12px;border-radius:50%;flex:none}
+.gpick button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--s2))}
+.gpick button:disabled{opacity:.35}
+.gpick button.wide{grid-column:1/-1;justify-content:center}
+#gNext{margin:0;width:100%;background:var(--acc);color:var(--acct)}
+#vSolve{z-index:6;background:rgba(8,9,12,.96);justify-content:safe center;overflow-y:auto}
+#vSolve h1{font-size:28px;letter-spacing:-.03em}
+#vSolve p{max-width:340px;line-height:1.45}
+#vSolve .gpick,#vSolve .vrow{width:100%;max-width:360px;margin-top:8px}
+.csrole{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;text-align:left;color:var(--ink);background:none}
+.csrole+.csrole{border-top:1px solid var(--line)}
+.csrole div{flex:1}
+.csrole b{display:block;font-size:15.5px;font-weight:600}
+.csrole small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.csrole>i{width:44px;height:26px;border-radius:99px;background:var(--s3);position:relative;flex:none;transition:background .15s}
+.csrole>i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s var(--ease)}
+.csrole[aria-pressed=true]>i{background:var(--acc)}
+.csrole[aria-pressed=true]>i::after{transform:translateX(18px)}
+.csrole:disabled{opacity:.45}
+
+#game.cs .others .op{min-height:44px;padding:6px 9px}
+#game.cs .others .op i{height:26px}
+#game.cs .others .op div{min-width:0}
+#game.cs .others .op b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#game.cs .others .op em{display:block;margin:3px 0 0;font-size:9.5px;letter-spacing:0;white-space:nowrap}
+#game.cs .others{gap:6px;max-height:40%}
+@media(max-height:720px){#game.cs .steps2,#game.cs .gmeta{display:none}}
+
 /* Turn order */
 #vOrder{
   background:rgba(8,9,12,.94);
@@ -1692,9 +1752,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
     </div>
     <div class="scroll">
       <div class="card">
-        <h2>Joueurs, dans l'ordre du tour</h2>
+        <h2 id="sPlH">Joueurs, dans l'ordre du tour</h2>
         <div class="chips" id="sN"></div>
         <div id="sPlayers" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card hidden" id="csBox">
+        <h2>Rôles en jeu</h2>
+        <p class="note" id="csSum" style="margin-top:0"></p>
+        <div id="csRoles"></div>
+        <div class="divider"></div>
+        <h2>Cartes Objet et cartes Arme par joueur</h2>
+        <div class="seg" id="csCards"></div>
+        <div class="divider"></div>
+        <h2>Variantes</h2>
+        <div id="csVar"></div>
       </div>
 
       <div class="card" id="modeBox">
@@ -1740,7 +1812,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
 
       <div class="card" id="ruleCard">
         <div id="ruleBox"><h2>Déroulé d'une manche</h2><p class="note" id="ruleNote"></p></div>
-        <div id="phNote" class="hidden"><h2>Déroulé d'une manche</h2><ol class="steps" id="sPh" style="color:var(--mute);font-weight:500;max-width:none"></ol></div>
+        <div id="phNote" class="hidden"><h2 id="phH">Déroulé d'une manche</h2><ol class="steps" id="sPh" style="color:var(--mute);font-weight:500;max-width:none"></ol></div>
         <div id="roundBox">
           <h2>Fin de manche</h2>
           <div class="seg" id="sRound"></div>
@@ -1759,7 +1831,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
         <p class="note" id="sTickNote"></p>
       </div>
 
-      <p class="note" style="padding:0 4px">Durée estimée hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.</p>
+      <p class="note" id="sEstNote" style="padding:0 4px">Durée estimée hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.</p>
     </div>
     <div class="foot"><button class="cta" id="bStart">Lancer la partie</button></div>
 
@@ -1803,9 +1875,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       </div>
     </div>
     <div class="others" id="others"></div>
+    <div id="vGuide">
+      <div class="ghead"><div class="gtop"><span id="gdL"></span><b id="gdT"></b></div><h1 id="gdH"></h1><p id="gdP"></p></div>
+      <div class="gbody" id="gdB"></div>
+      <button class="cta" id="gNext"></button>
+    </div>
     <div class="acts">
       <button class="act" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Menu</button>
       <button class="act" id="bAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Admin</button>
+      <button class="act hidden" id="bSolve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Résoudre</button>
       <button class="act" id="bUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Annuler</button>
     </div>
 
@@ -1832,6 +1910,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       <h1 id="iTitle">Initiative</h1>
       <div class="olist" id="iList" style="width:100%;max-width:340px;margin-top:10px"></div>
       <button class="cta ghost" id="iChap">Fin du chapitre</button>
+    </div>
+
+    <div class="veil" id="vSolve">
+      <h1 id="svH"></h1>
+      <p id="svP"></p>
+      <div class="gpick" id="svB"></div>
+      <div class="vrow"><button class="cta ghost" id="svBack">Retour</button></div>
     </div>
 
     <div class="veil" id="vOrder">
@@ -1946,6 +2031,17 @@ const GAMES=[
     {n:'Menace',t:'admin',steps:['Dans chaque région de sa zone d\'intérêt : −2 PV par adversaire dont la MENACE dépasse sa Défense','États-Unis et UE s\'ignorent mutuellement (OTAN)']},
     {n:'Décompte',t:'admin',only:[3,6],steps:['Décompte des régions complètes','Bonus de majorité et capacités des puissances']}
    ],bg:'#101820',a:'#4aa3df',f:"'Space Grotesk',sans-serif",rule:'6 manches de 4 tours par joueur. L\'ordre du tour se refait à chaque manche, du moins avancé en points au plus avancé.'},
+  {id:'csf',mono:'CS',name:'CS Files',ns:[4,5,6,7,8,9,10,11,12,13,14],n:8,nmax:14,modes:['turn'],lim:30,bank:15,inc:0,round:'phases',rounds:3,first:'fixed',adm:0,
+   phases:[
+    {k:'roles',n:'Distribution des rôles',t:'guide',only:[1],adm:1,lb:'Préparation 1/3'},
+    {k:'camps',n:'Rôles et objectifs',t:'guide',only:[1],adm:1,lb:'Préparation 2/3'},
+    {k:'scene',n:'Mise en place de la scène de crime',t:'guide',only:[1],adm:1,lb:'Préparation 3/3'},
+    {k:'crime',n:'Le crime',t:'guide',only:[1],adm:1,lb:'Les yeux fermés'},
+    {k:'indices',n:'Premières tuiles Indice',t:'guide',only:[1],sol:1},
+    {k:'rapport',n:'Rapport des analyses',t:'guide',sol:1},
+    {k:'theo',n:'Exposition des théories',t:'turns',laps:1,sol:1},
+    {k:'agents',n:'Intervention des Agents infiltrés',t:'guide',only:[1],need:'agents',adm:1}
+   ],bg:'#0f2418',a:'#e0564a',f:"'Space Grotesk',sans-serif",rule:'Avec l\'extension Agents Infiltrés. Trois manches pour trouver la Pièce à Conviction et l\'Arme du Crime.'},
   {id:'libre',mono:'+',name:'Jeu libre',bank:15,inc:0,n:4,round:'none',first:'fixed',adm:0,bg:'#1a1d26',a:'#e5c158',f:"'Space Grotesk',sans-serif",rule:'Tous les réglages à la main : banque, par tour ou simultané.',wide:1,modes:['bank','turn','simul']}
 ];
 /* couleurs du matériel, par jeu : [couleur, nom affiché (faction, classe...)] */
@@ -1965,12 +2061,16 @@ const PAL={
   andro:[[R,'Rouge'],[B,'Bleu'],[V,'Vert'],[J,'Jaune']],
   sweet:[['#ff7eb6','Rose'],['#7fd1ff','Bleu ciel'],['#9be07a','Vert pomme'],['#ffd166','Jaune']],
   world:[['#2f6fd0','États-Unis'],['#d23c33','Chine'],['#f0c23a','Union européenne'],['#e9e6df','Russie']],
+  csf:['#d23c33','#2f6fd0','#3d9a4a','#f0c23a','#ea7a2a','#7a4fb8','#22b8c8','#ec6fae','#e9e6df','#8a5a2b','#8bd450','#8a8f98','#1f7a72','#b9a3f0'].map(c=>[c,'']),
   wland:[[R,'Reine Rouge'],[B,'Alice'],[VI,'Chapelier Fou'],[V,'Jabberwock'],['#ec6fae','Chat du Cheshire']]
 };
 /* estimation : T = tours par joueur, R = manches, A = min d'admin par manche, U = part de la banque réellement consommée */
 const EST={narak:{T:30,R:5,A:2},dune:{T:30,R:10,A:3},root:{T:10,R:0,A:0},brass:{T:18,R:18,A:1},beast:{T:12,R:0,A:0},seti:{T:30,R:5,A:2},ark:{T:40,R:0,A:0},
   hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},libre:{T:20,R:0,A:0}};
-function estimate(s){let e=EST[s.game]||EST.libre;const U=.85,gd=gameOf(s.game);if(gd.eras){const r=2*(gd.eras[s.n]||8);e=Object.assign({},e,{T:r,R:r})}
+function estimate(s){
+  /* CS Files : préparation et crime (6 min), un rapport par manche (7 min en tout), puis une théorie par joueur et par manche */
+  if(s.game==='csf')return {est:(13*60+3*(s.n-1)*s.lim*.85)*1000,max:null};
+  let e=EST[s.game]||EST.libre;const U=.85,gd=gameOf(s.game);if(gd.eras){const r=2*(gd.eras[s.n]||8);e=Object.assign({},e,{T:r,R:r})}
   if(s.mode!=='bank'){const per=s.mode==='turn'?s.lim*.7:s.lim;const play=s.mode==='turn'?s.n*e.T*per:e.T*per;const adm=e.R*e.A*60;return {est:(play+adm)*1000,max:null}}
   const cap=s.bank*60+s.inc*e.T, adm=e.R*e.A*60;
   return {est:(s.n*cap*U+adm)*1000,max:(s.n*cap+adm)*1000,cap,adm,T:e.T}}
@@ -2036,7 +2136,7 @@ function gameCard(g,gi,isLibre){
     return `<button class="game libre" data-g="${g.id}" style="--a:${g.a};--bg2:${g.bg}">${vis}<span class="shade"></span><b>${esc(g.name)}</b><span class="gsub">Banque, par tour ou simultané</span></button>`;
   }
   const dots=(PAL[g.id]||COLORS.slice(0,4).map(c=>[c])).slice(0,6).map(([c])=>`<i style="background:${c}"></i>`).join('');
-  return `<button class="game" data-g="${g.id}" style="--a:${g.a};--bg2:${g.bg};animation-delay:${Math.min(gi,10)*16}ms">${vis}<span class="shade"></span><b>${esc(g.name)}</b><span class="ginfo"><span class="gbank">${mins} min</span><span class="dots">${dots}</span></span></button>`;
+  return `<button class="game" data-g="${g.id}" style="--a:${g.a};--bg2:${g.bg};animation-delay:${Math.min(gi,10)*16}ms">${vis}<span class="shade"></span><b>${esc(g.name)}</b><span class="ginfo"><span class="gbank">${g.lim?`${(prev&&prev.lim)||g.lim} s`:`${mins} min`}</span><span class="dots">${dots}</span></span></button>`;
 }
 
 function home(){
@@ -2076,10 +2176,11 @@ $('bResume').onclick=()=>{if(G&&!G.ended){theme(gameOf(G.game));startLoop()}};
 /* ---------- setup ---------- */
 function openSetup(g){
   const prev=store.get('setup.'+g.id);
-  S=Object.assign({game:g.id,name:g.short||g.name,mode:'bank',n:g.n,bank:g.bank,inc:g.inc,lim:60,over:'neg',round:g.round,laps:g.laps||1,first:g.first,adm:g.adm,why:g.why||'Fin de manche',tick:60,players:[]},prev||{});
+  S=Object.assign({game:g.id,name:g.short||g.name,mode:'bank',n:g.n,bank:g.bank,inc:g.inc,lim:g.lim||60,over:'neg',round:g.round,laps:g.laps||1,first:g.first,adm:g.adm,why:g.why||'Fin de manche',tick:60,players:[]},prev||{});
   S.nmax=g.nmax||(g.id==='libre'?8:5);S.ns=g.ns||[2,3,4,5,6,7,8].filter(n=>n<=S.nmax);
   if(g.id!=='libre'){Object.assign(S,{mode:'bank',round:g.round,laps:g.laps||1,first:g.first,adm:g.adm,why:g.why||'Fin de manche',over:'neg'})}
   if(!S.ns.includes(S.n))S.n=S.ns.filter(n=>n<=S.n).pop()||S.ns[0];
+  if(g.id==='csf'&&!S.cs)csSuggest();
   theme(g);fixPlayers();$('sGame').textContent=g.name;$('sRule').textContent=g.rule;
   renderSetup();artHead();show('setup');$('setup').querySelector('.scroll').scrollTop=0;
 }
@@ -2088,7 +2189,8 @@ function seg(el,opts,val,fn){el.innerHTML=opts.map(([v,l])=>`<button data-v="${v
 function chips(el,opts,val,fn,unit=''){el.innerHTML=opts.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v==val}">${v}${unit}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){fn(+b.dataset.v);renderSetup()}}}
 function renderSetup(){
   const free=S.game==='libre';
-  chips($('sN'),S.ns,S.n,v=>{S.n=v;fixPlayers()});
+  chips($('sN'),S.ns,S.n,v=>{S.n=v;fixPlayers();if(S.game==='csf')csSuggest()});
+  csSetup();
   $('overBox').classList.toggle('hidden',!free||S.mode!=='bank');
   if($('sPlayers').children.length!==S.n||!$('sPlayers').contains(document.activeElement))
     $('sPlayers').innerHTML=S.players.map((p,i)=>`<div class="prow"><button class="sw" data-i="${i}" style="background:${p.c}" aria-label="Changer la couleur"></button><div class="pin"><input id="pn${i}" data-i="${i}" value="${esc(p.name)}" maxlength="18" autocomplete="off">${p.r?`<small>${esc(p.r)}</small>`:''}</div><span class="ib gripb"><span class="grip" aria-label="Glisser pour déplacer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>`).join('');
@@ -2102,7 +2204,7 @@ function renderSetup(){
   const r=$('sBank');
   if(bank){$('bankLbl').textContent='Banque par joueur';r.min=1;r.max=90;r.step=1;r.value=S.bank;$('sBankV').textContent=S.bank;$('sBankU').textContent='min';
     chips($('sBankQ'),[10,15,20,25,30,45,60],S.bank,v=>S.bank=v,' min')}
-  else{$('bankLbl').textContent=S.mode==='turn'?'Temps max par tour':'Temps par manche';r.min=10;r.max=300;r.step=5;r.value=S.lim;$('sBankV').textContent=fmt(S.lim*1000);$('sBankU').textContent=S.lim<60?'s':'min';
+  else{$('bankLbl').textContent=S.game==='csf'?'Temps de parole par théorie':S.mode==='turn'?'Temps max par tour':'Temps par manche';r.min=10;r.max=300;r.step=5;r.value=S.lim;$('sBankV').textContent=fmt(S.lim*1000);$('sBankU').textContent=S.lim<60?'s':'min';
     chips($('sBankQ'),[30,45,60,90,120,180],S.lim,v=>S.lim=v,' s')}
   r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');
   const incOn=S.inc>0;
@@ -2125,7 +2227,7 @@ function renderSetup(){
   const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis l'écran Initiative ou le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
   $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
     S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
-  if(gp)$('sPh').innerHTML=gp.map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.only?` (manches ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  if(gp)$('sPh').innerHTML=gp.filter(d=>d.need!=='agents'||csAgents(S.cs)).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
@@ -2133,7 +2235,7 @@ function renderSetup(){
   $('sMaxL').textContent=bank?'Durée maximale':'Durée estimée';
   $('sMax').textContent=bank?human(E.max):'≈ '+human(E.est);
   if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
-  else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par tour`:`${fmt(S.lim*1000)} par manche`}
+  else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par ${S.game==='csf'?'théorie':'tour'}`:`${fmt(S.lim*1000)} par manche`}
   saveSetup();
 }
 /* dernier réglage de chaque jeu, enregistré à chaque modification */
@@ -2169,7 +2271,7 @@ $('bBack1').onclick=openLib;
 /* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
 const AW=1000;let crop=null;
 /* visuels de boîte embarqués (photos d'Antoine) ; une photo importée les remplace */
-const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet'];
+const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet','csf'];
 const artOf=id=>store.get('art.'+id)||(BOX.includes(id)?'box/'+id+'.jpg':null);
 function artHead(){
   const art=artOf(S.game),g=gameOf(S.game),h=$('sHead');
@@ -2220,6 +2322,7 @@ function newGame(){
     active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,tt:0,hist:[],log:[],ended:false,pick:false,simEl:0};
   const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds;
   if(gd.unit)G.unit=gd.unit;
+  if(S.game==='csf'){G.cs=Object.assign({},S.cs,{ml:null,end:null,drop:null});G.gEl=0;G.gl=0;G.players.forEach(p=>p.badge=true)}
   if(gd.eras&&S.mode==='bank'){G.per=gd.eras[G.players.length]||8;G.rounds=2*G.per}
   if(gd.chaps){G.chaps=gd.chaps;G.chap=1}
   /* ordre imposé par les règles : Hegemony (classes), Beast (les Bêtes d'abord, dans l'ordre de la liste, puis les Chasseurs) */
@@ -2236,11 +2339,13 @@ function commit(now){
   const el=now-G.since;G.since=now;
   if(G.state==='run'){const p=G.players[G.active];if(G.mode==='bank')p.left-=el;p.used+=el}
   else if(G.state==='simul'){G.turnOff+=el;G.simEl+=el;G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=el;q.used+=el}})}
-  else{G.turnOff+=el;if(G.state==='admin'){G.adminMs+=el;G.adminSeg+=el}else if(G.state==='pause')G.pausedMs+=el}
+  else{G.turnOff+=el;if(G.state==='guide'){G.gEl=(G.gEl||0)+el;if(phase().adm)G.adminMs+=el}else if(G.state==='admin'){G.adminMs+=el;G.adminSeg+=el}else if(G.state==='pause')G.pausedMs+=el}
 }
 function curLeft(now){const p=G.players[G.active];if(G.mode==='bank')return p.left-(G.state==='run'?now-G.since:0);
   return G.lim-(now-G.turnStart-G.turnOff-(G.state!=='run'?now-G.since:0))}
-const alive=i=>!G.players[i].out&&!G.players[i].passed;
+const alive=i=>!G.players[i].out&&!G.players[i].passed&&!isMl(G.players[i]);
+/* CS Files : le Médecin Légiste n'expose pas de théorie */
+const isMl=p=>!!G.cs&&G.cs.ml!=null&&pid(p)===G.cs.ml;
 function nextIdx(from){const n=G.players.length;for(let k=1;k<=n;k++){const i=((from+G.dir*k)%n+n)%n;if(alive(i))return i}return -1}
 function snap(){const o=Object.assign({},G);delete o.hist;delete o.log;o.logN=G.log?G.log.length:0;return JSON.stringify(o)}
 function pushHist(now){G.hist.push({s:snap(),at:now});if(G.hist.length>60)G.hist.shift()}
@@ -2257,6 +2362,7 @@ function lg(e){(G.log||(G.log=[])).push(e)}
 function turnEntry(p,now){const e={k:'tour',j:pid(p),t:G.turnStart-G.start,d:Math.max(0,now-G.turnStart-G.turnOff),m:G.roundN};const d=phase();if(d)e.ph=d.n;if(G.mode==='bank')e.l=Math.round(p.left);return e}
 function closeSeg(now,simul){
   if(G.state==='admin'&&G.adminSeg>0){lg({k:'admin',t:now-G.start-G.adminSeg,d:G.adminSeg,m:G.roundN,why:G.why2||''});G.adminSeg=0}
+  else if(simul&&G.state==='guide'){if(G.gEl>0)lg({k:'phase',t:now-G.start-G.gEl,d:G.gEl,m:G.roundN,ph:phase().n});G.gEl=0}
   else if(simul&&G.state==='simul'&&G.simEl>0){const d=phase();lg({k:'simul',t:now-G.start-G.simEl,d:G.simEl,m:G.roundN,ph:d?d.n:'',fini:Object.fromEntries(G.players.map(q=>[pid(q),q.out?0:q.simAt??G.simEl]))});G.simEl=0}}
 function endTurn(p,bonus){if(G.state==='run')lg(turnEntry(p,Date.now()));p.turns++;if(bonus&&G.mode==='bank'&&!p.out)p.left+=G.inc}
 // did moving from `from` to `to` cross the round leader?
@@ -2302,14 +2408,16 @@ const canPass=()=>{if(!G||G.mode==='simul')return false;const d=phase();return d
 
 /* ---------- phases (jeux à phases, ex. World Order, Beast, Trickerion, Wonderland's War) ---------- */
 const phase=()=>G.phases&&G.phases[G.ph];
-function phaseOk(d){const r=G.roundN;if(d.skip&&d.skip.includes(r))return false;if(d.only&&!d.only.includes(r))return false;if(d.maxN&&G.players.length>d.maxN)return false;return true}
+function phaseOk(d){const r=G.roundN;if(d.skip&&d.skip.includes(r))return false;if(d.only&&!d.only.includes(r))return false;if(d.maxN&&G.players.length>d.maxN)return false;if(d.need==='agents'&&!csAgents(G.cs))return false;return true}
 function startPhase(k){
+  if(G.cs&&k>0&&G.cs.ml==null){toast('Touche d\'abord le nom du Médecin Légiste');k=0;if(G.state==='guide')return}
   const now=Date.now();commit(now);closeSeg(now,true);
   for(let guard=0;guard<40;guard++){
-    if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;openScore();return}}
+    if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;if(G.cs){G.turnStart=now;G.turnOff=0;G.cs.end={camp:'meu',cause:'temps'}}openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
   G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;G.pc=0;G.players.forEach(p=>p.passed=false);
   if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
+  if(d.t==='guide'){G.state='guide';G.gEl=0;G.gl=0;G.since=now;G.turnStart=now;G.turnOff=0;if(d.k!=='roles')vib([30,50,30]);save();draw(true);return}
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
   if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`${mLbl()} · ${d.n}`);return}
   if(d.t==='simul'){G.players.forEach(q=>{q.done=!!q.out;q.simAt=undefined});G.simEl=0;G.rep=1;G.state='simul';G.since=now;save();draw(true);return}
@@ -2353,14 +2461,203 @@ function undo(){
   G.state=o.state==='pause'?(o.back||'run'):o.state;G.ord=null;G.since=now;G.turnOff=(o.turnOff||0)+off;
   if(G.state==='admin'){G.adminSeg=0}else G.pick=false;
   if(G.state==='run'){const p=G.players[G.active];if(G.mode==='bank')p.left-=charged;p.used+=charged}
+  if(G.state==='guide')G.gEl+=charged;
   if(G.state==='simul'){G.simEl+=charged;G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=charged;q.used+=charged}})}
   alerted={};vib([10,30,10]);toast('Action annulée');save();draw(true);
 }
 function setState(s,why){const now=Date.now();if(s===G.state&&s!=='admin')return;commit(now);closeSeg(now);
-  if((s==='pause'||s==='admin')&&(G.state==='run'||G.state==='simul'))G.back=G.state;
+  if((s==='pause'||s==='admin')&&(G.state==='run'||G.state==='simul'||G.state==='guide'))G.back=G.state;
   if(s==='admin'){G.adminSeg=0;G.why2=why||'Temps admin'}
   if(s==='run'||s==='simul')G.pick=false;
   G.state=s;save();draw(true)}
+
+/* ---------- CS Files + Agents Infiltrés (règles IELLO 2016 et 2019) ----------
+   G.cs : complice, temoin, garde, labo, info (rôles en jeu), ev (tuiles Événement), lieu (Lieu inconnu), cards (3, 4 ou 5),
+   ml (id du Médecin Légiste), drop (badge retiré par l'Informateur), end {camp:'enq'|'meu', cause, by}.
+   Seuls les rôles PRÉSENTS sont connus de l'appli : jamais qui les a, sauf le Médecin Légiste, qui est public. */
+const CS_ROLES=[
+  ['complice','Complice','Connaît le Meurtrier et la solution',6],
+  ['temoin','Témoin','Connaît les coupables. Demande le Complice',6],
+  ['garde','Garde du Corps','Extension. Protège le Témoin, donc demande le Témoin',6],
+  ['labo','Technicien de Laboratoire','Extension. Vérifie une carte après la manche 1',7],
+  ['info','Informateur','Extension. Fait perdre un badge après la manche 1',8]];
+const csAgents=c=>!!c&&!!(c.labo||c.info);
+const csInv=(c,n)=>n-2-CS_ROLES.filter(([k])=>c[k]).length;
+/* rôles compatibles avec le nombre de joueurs ; il n'existe que 8 cartes Enquêteur */
+function csFix(c,n){
+  for(const [k,,,min] of CS_ROLES)if(n<min)c[k]=0;
+  if(n>=11)c.complice=1;
+  if(!c.complice)c.temoin=0;
+  if(!c.temoin)c.garde=0;
+  for(const k of ['temoin','labo','info'])if(csInv(c,n)>8)c[k]=1;
+  return c}
+/* répartition conseillée par le livret de l'extension */
+function csSuggest(){const n=S.n,o=S.cs||{ev:0,lieu:0,cards:4};
+  S.cs=csFix(Object.assign(o,{complice:+(n>=6),temoin:+(n>=6),garde:0,labo:+(n>=7),info:+(n>=8)}),n)}
+function csSetup(){
+  const on=S.game==='csf';$('csBox').classList.toggle('hidden',!on);
+  $('sPlH').textContent=on?'Joueurs, dans l\'ordre autour de la table (sens horaire)':'Joueurs, dans l\'ordre du tour';
+  $('sEstNote').textContent=on?'Durée estimée avec la préparation, si l\'enquête va au bout des trois manches. Elle s\'arrête dès que le crime est résolu.':'Durée estimée hors mise en place : les joueurs utilisent environ 85 % de leur banque, plus le temps admin habituel des fins de manche.';
+  $('phH').textContent=on?'Déroulé de la partie':'Déroulé d\'une manche';
+  if(!on)return;
+  const c=S.cs,n=S.n,inv=csInv(c,n);
+  $('csSum').textContent=`1 Médecin Légiste, 1 Meurtrier, ${CS_ROLES.filter(([k])=>c[k]).map(([,l])=>'1 '+l+', ').join('')}${inv} Enquêteur${inv>1?'s':''}.`;
+  const row=(k,l,d,off)=>`<button class="csrole" data-k="${k}" aria-pressed="${!!c[k]}"${off?' disabled':''}><div><b>${l}</b><small>${d}</small></div><i></i></button>`;
+  $('csRoles').innerHTML=CS_ROLES.map(([k,l,d,min])=>row(k,l,n<min?`À partir de ${min} joueurs`:k==='complice'&&n>=11?'Obligatoire à partir de 11 joueurs':d,n<min||(k==='complice'&&n>=11)||(k==='temoin'&&!c.complice)||(k==='garde'&&!c.temoin))).join('');
+  $('csVar').innerHTML=row('ev','Tuiles Événement','Ajoutées à la pioche après la manche 1')+row('lieu','Lieu inconnu','Extension, plus difficile : tuile « Lieu du crime » unique');
+  $('csRoles').onclick=$('csVar').onclick=e=>{const b=e.target.closest('.csrole');if(!b)return;const k=b.dataset.k,v=+!c[k];c[k]=v;csFix(c,n);
+    if(+c[k]!==v)toast('Il n\'y a que 8 cartes Enquêteur : ce rôle doit rester');vib(12);renderSetup()};
+  seg($('csCards'),[[3,'3 · facile'],[4,'4 · normal'],[5,'5 · difficile']],c.cards,v=>c.cards=+v);
+}
+
+const guiding=()=>!!G.cs&&(G.state==='guide'||(G.state==='pause'&&G.back==='guide')||(G.state==='solve'&&G.sBack==='guide'));
+const csMl=()=>G.players.find(isMl);
+const csTurn=()=>{const n=G.players.length;let k=1;for(let i=G.lead;i!==G.active&&k<n;i=(i+1)%n)if(!isMl(G.players[i]))k++;return k};
+const csTheo=()=>`Donne ta théorie : quelle Pièce à Conviction, quelle Arme du Crime ? Personne ne t'interrompt, sauf pour tenter de résoudre le crime.${G.roundN===3?' Dernière manche : après la dernière théorie, il sera trop tard.':''}`;
+const CS_SOLVE='À tout moment, un joueur peut annoncer « J\'ai la solution du crime ! » et désigner 1 carte Objet et 1 carte Arme devant un même autre joueur. Une seule tentative par joueur : touchez « Résoudre ».';
+
+/* contenu de chaque étape. b : blocs [titre, lignes] ; s : script lu à voix haute [annonce, geste] ; pick : choix d'un joueur */
+function csGuide(){
+  const c=G.cs,k=phase().k,n=G.players.length,m=csMl(),ml=m?esc(m.name):'',inv=csInv(c,n),r=G.roundN;
+  if(k==='roles')return {p:'Un seul rôle est public : celui du Médecin Légiste.',b:[
+    [`Prenez ${n} cartes Rôle`,['1 Médecin Légiste','1 Meurtrier',...CS_ROLES.filter(([x])=>c[x]).map(([,l])=>'1 '+l),`${inv} Enquêteur${inv>1?'s':''}`]],
+    ['Distribuez',['Mélangez-les et donnez-en une à chaque joueur, face cachée. Rangez les autres dans la boîte.','Chacun regarde son rôle et le garde secret.','Le Médecin Légiste révèle sa carte : il mène la partie. Pour une première partie, confiez ce rôle au joueur le plus à l\'aise.']]],
+    pick:'ml',pt:'Qui est le Médecin Légiste ?',go:'Rôles et objectifs'};
+  if(k==='camps'){
+    const enq=[['Médecin Légiste',`${ml}. Connaît la solution et donne les indices avec les tuiles. Ni mots, ni gestes, ni regards pour aider.`],
+      ['Enquêteurs','Doivent trouver à la fois la Pièce à Conviction (carte Objet) et l\'Arme du Crime (carte Arme).']];
+    if(c.temoin)enq.push(['Témoin','Un Enquêteur qui a vu les deux coupables, sans savoir lequel est le Meurtrier. Il ne connaît pas les cartes du crime et doit rester discret : démasqué à la fin, il fait perdre son camp.']);
+    if(c.garde)enq.push(['Garde du Corps','Sait qui est le Témoin et détourne l\'attention des coupables. Le Témoin ne sait pas qui il est.']);
+    if(c.labo)enq.push(['Technicien de Laboratoire','Après la manche 1, vérifie en secret si une carte fait partie de la solution.']);
+    const meu=[['Meurtrier','Choisit les deux cartes du crime parmi les siennes, puis fait accuser les autres. Même soupçonné, il gagne si personne ne trouve la paire exacte.']];
+    if(c.complice)meu.push(['Complice','Connaît le Meurtrier et les deux cartes du crime. Il l\'aide à brouiller les pistes.']);
+    if(c.info)meu.push(['Informateur','Après la manche 1, fait perdre son badge au joueur de son choix, lui compris.']);
+    return {p:'À lire à voix haute.',roles:[['Camp des Enquêteurs',enq],['Camp du Meurtrier',meu]],b:[['Règle d\'or',['Personne ne révèle ni n\'annonce son rôle avant la fin de la partie, même en bluffant.'],1]],go:'Mise en place'}}
+  if(k==='scene')return {p:`Tout le monde reçoit des cartes, sauf ${ml}, Médecin Légiste.`,b:[
+    ['À chaque joueur',[`${c.cards} cartes Objet (rouges) et ${c.cards} cartes Arme (bleues), face visible, tournées vers les autres.`,'1 jeton Badge bien en vue : il montre que le joueur n\'a pas encore tenté de résoudre le crime.']],
+    ['Tuiles Événement',[c.ev?'Mettez-les de côté : elles rejoindront la pioche après la manche 1.':'Rangez-les dans la boîte, elles ne servent pas dans cette partie.']],
+    ['Avant de continuer',['Prenez un moment pour regarder toutes les cartes en jeu.','Les images ne sont que des exemples : extrapolez à partir du texte.'],1]],go:'Le crime'};
+  if(k==='crime'){const deux=!!c.complice,s=[['Tout le monde ferme les yeux.','Vérifiez que tous les yeux sont fermés.'],
+      [deux?'Le Meurtrier et le Complice ouvrent les yeux.':'Le Meurtrier ouvre les yeux.','Vérifiez que c\'est fait.'],
+      ['Le Meurtrier indique de son index les cartes Pièce à Conviction et Arme du Crime qu\'il a choisies pour commettre son crime.','1 carte Objet et 1 carte Arme, parmi celles posées devant lui. Retenez-les et confirmez d\'un signe de tête.'],
+      [deux?'Le Meurtrier et le Complice ferment les yeux.':'Le Meurtrier ferme les yeux.','Vérifiez que c\'est fait.']];
+    if(c.temoin)s.push(['Le Témoin ouvre les yeux.','Pointez du doigt le Meurtrier et le Complice, sans indiquer qui est qui. Le Témoin confirme d\'un signe de tête.'],['Le Témoin ferme les yeux.','Vérifiez que c\'est fait.']);
+    if(c.garde)s.push(['Le Garde du Corps ouvre les yeux.','Pointez du doigt le Témoin. Le Garde du Corps confirme d\'un signe de tête.'],['Le Garde du Corps ferme les yeux.','Vérifiez que c\'est fait.']);
+    s.push(['Tout le monde ouvre les yeux.','L\'enquête commence.']);
+    return {p:`${ml} prend le téléphone et lit chaque annonce à voix haute.`,s,go:'Commencer l\'enquête'}}
+  if(k==='indices')return {p:`${ml} installe 6 tuiles, tournées vers les autres joueurs.`,b:[
+    ['Médecin Légiste',['Mettez de côté les tuiles « Lieu du crime » et « Cause de la mort ».','Mélangez les autres tuiles Indice pour former la pioche, face cachée.']],
+    ['Placez devant vous',[c.lieu?'La tuile « Lieu du crime » unique de l\'extension (variante Lieu inconnu).':'1 tuile « Lieu du crime », au choix parmi les 4.','La tuile « Cause de la mort ».','Les 4 premières tuiles de la pioche.']]],go:'Rapport des analyses'};
+  if(k==='rapport'){const silence='Aucune aide par des mots, des gestes ou un regard.',b=[];
+    if(r===1)b.push(['Médecin Légiste',['Placez les 6 marqueurs Balle un par un, dans l\'ordre de votre choix : 1 par tuile, sur l\'une de ses 6 propositions.','Une balle posée ne bouge plus.',silence]],
+      ['Tous les autres',['Dès la première balle posée, discutez librement. On peut poser des questions, y répondre est facultatif.','L\'ordre des balles, les hésitations et les certitudes sont aussi des indices.']],
+      ['Fin de l\'étape',['À la 6e balle posée, encore une brève discussion, puis les théories.']]);
+    else{const l=['Piochez 1 nouvelle tuile Indice et révélez-la.','Elle remplace une tuile en jeu, sauf « Cause de la mort » et « Lieu du crime ». Défaussez l\'ancienne.','Posez aussitôt la balle libérée sur l\'une des 6 propositions de la nouvelle tuile.',silence];
+      if(c.ev&&r===2)l.unshift('Mélangez d\'abord les tuiles Événement avec la pioche de tuiles Indice.');
+      b.push(['Médecin Légiste',l]);
+      if(c.ev)b.push(['Si c\'est une tuile Événement',['Lisez-la à voix haute et suivez ses instructions.','« Le crime parfait » (extension) : regardez en secret la tuile suivante et mettez-la de côté, face cachée. Si c\'est un Événement, vous passez dans le camp du Meurtrier. Vous répondez toujours honnêtement aux tentatives, mais vos balles peuvent mentir. Révélez la tuile à la fin.']]);
+      b.push(['Tous les autres',['Discutez un moment de ce nouvel indice, puis chacun expose sa théorie.']])}
+    b.push([r===3?'Dernière manche pour résoudre':'Résoudre le crime',[CS_SOLVE],1]);
+    return {p:r===1?'Le Médecin Légiste place ses balles, les autres discutent.':'Une tuile change, une balle est reposée.',b,go:'Exposition des théories'}}
+  /* agents */
+  const s=[['Tout le monde ferme les yeux.','Vérifiez que tous les yeux sont fermés.']];
+  if(c.labo)s.push(['Le Technicien de Laboratoire ouvre les yeux et désigne une carte Objet ou une carte Arme afin de savoir si elle a été utilisée pour commettre le crime.','Assurez-vous de regarder la même carte. Pouce levé si elle fait partie de la solution, pouce en bas sinon.'],['Le Technicien de Laboratoire ferme les yeux.','Vérifiez que c\'est fait.']);
+  if(c.info)s.push(['L\'Informateur ouvre les yeux et désigne le joueur à qui il souhaite retirer son jeton Badge.','Retenez le joueur désigné. L\'Informateur peut se choisir lui-même.'],['L\'Informateur ferme les yeux.','Vérifiez que c\'est fait.']);
+  s.push(['Tout le monde ouvre les yeux.',c.info?'Retirez son jeton Badge au joueur désigné : il ne pourra plus tenter de résoudre le crime.':'La manche 2 commence.']);
+  return {p:`${ml} prend le téléphone et lit chaque annonce à voix haute.`,s,pick:c.info?'drop':null,pt:'Qui perd son badge ?',go:'Manche 2'}
+}
+let gKey='';
+function renderGuide(){
+  const d=phase(),g=csGuide(),c=G.cs,last=!g.s||G.gl>=g.s.length-1,key=G.start+'.'+G.roundN+'.'+G.ph;
+  $('gdL').textContent=d.lb||mLbl();$('gdH').textContent=d.n;$('gdP').innerHTML=g.p||'';
+  const card=(t,inner,tip)=>`<div class="gc${tip?' tip':''}"><h2>${t}</h2>${inner}</div>`;
+  let h='';
+  if(g.s)h+=g.s.map(([say,act],i)=>`<button class="gline${i===G.gl?' on':''}" data-l="${i}"><b>« ${say} »</b><span>${act}</span></button>`).join('');
+  if(g.roles)h+=g.roles.map(([t,l])=>card(t,l.map(([a,b])=>`<div class="grole"><div><b>${a}</b><span>${b}</span></div></div>`).join(''))).join('');
+  if(g.b)h+=g.b.map(([t,l,tip])=>card(t,`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`,tip)).join('');
+  if(g.pick&&last){const cur=g.pick==='ml'?c.ml:c.drop,P=G.players.filter(p=>g.pick==='ml'||!isMl(p));
+    h+=card(g.pt,`<div class="gpick" data-p="${g.pick}">${P.map(p=>`<button data-i="${pid(p)}" aria-pressed="${cur===pid(p)}"${g.pick==='drop'&&!p.badge?' disabled':''}><i style="background:${p.c}"></i>${esc(p.name)}</button>`).join('')}${g.pick==='drop'?`<button class="wide" data-i="-1" aria-pressed="${cur===-1}">Aucun badge à retirer</button>`:''}</div>`,1)}
+  const B=$('gdB'),top=B.scrollTop;B.innerHTML=h;
+  if(gKey!==key){gKey=key;B.scrollTop=0}else B.scrollTop=top;
+  if(g.s){const l=B.querySelector('.gline.on'),t=g.pick&&last?B.lastElementChild:l;if(t)t.scrollIntoView({block:'nearest'})}
+  $('gNext').textContent=last?g.go:'Annonce suivante';
+}
+$('gdB').addEventListener('click',e=>{if(G.state!=='guide')return;let b;
+  if(b=e.target.closest('.gline')){G.gl=+b.dataset.l;save();draw(true);return}
+  if(b=e.target.closest('.gpick button')){const i=+b.dataset.i;vib(12);
+    if(b.parentNode.dataset.p==='ml'){G.cs.ml=i;const n=G.players.length;G.lead=G.active=(G.players.findIndex(isMl)+1)%n}else G.cs.drop=i;
+    save();draw(true)}});
+$('gNext').onclick=()=>{
+  const t=performance.now();if(G.state!=='guide'||t-lastTap<280)return;lastTap=t;unlockAudio();
+  const g=csGuide(),now=Date.now();
+  if(g.s&&G.gl<g.s.length-1){commit(now);pushHist(now);G.gl++;save();draw(true);return}
+  if(g.pick==='ml'&&G.cs.ml==null){toast('Touche le nom du Médecin Légiste');const p=$('gdB').querySelector('.gpick');if(p)p.scrollIntoView({block:'center'});return}
+  if(g.pick==='drop'&&G.cs.drop==null){toast('Touche le joueur qui perd son badge');return}
+  commit(now);pushHist(now);
+  if(g.pick==='drop'){const p=G.players.find(q=>pid(q)===G.cs.drop);if(p){p.badge=false;lg({k:'badge',j:pid(p),t:now-G.start,m:G.roundN});if(csNoBadge())return}}
+  startPhase(G.ph+1)};
+/* plus personne ne peut tenter de résoudre le crime : le Meurtrier gagne */
+function csNoBadge(){if(G.players.some(p=>!isMl(p)&&p.badge))return false;G.cs.end={camp:'meu',cause:'badges'};openScore();return true}
+
+/* tentative de Résolution du crime, puis Retournement de situation si le Témoin est en jeu */
+$('bSolve').onclick=()=>{if(!G.cs||(G.state!=='run'&&G.state!=='guide'))return;commit(Date.now());G.sBack=G.state;G.state='solve';G.sv={step:'who'};vib(18);save();draw(true)};
+function solveClose(){const now=Date.now();commit(now);G.state=G.sBack||'run';G.sv=null;return now}
+function renderSolve(){
+  const v=G.sv,p=v.by!=null?G.players.find(q=>pid(q)===v.by):null;
+  if(v.step==='who'){
+    $('svH').textContent='Qui résout le crime ?';
+    $('svP').textContent='Le joueur annonce « J\'ai la solution du crime ! », puis pointe 1 carte Objet et 1 carte Arme devant un même autre joueur. Chacun n\'a droit qu\'à une seule tentative.';
+    $('svB').innerHTML=G.players.filter(q=>!isMl(q)).map(q=>`<button data-by="${pid(q)}"${q.badge?'':' disabled'}><i style="background:${q.c}"></i>${esc(q.name)}</button>`).join('');
+  }else if(v.step==='verdict'){
+    $('svH').textContent=`Tentative de ${p.name}`;
+    $('svP').textContent='Le Médecin Légiste répond honnêtement. Si une seule des deux cartes est fausse, il dit uniquement « Non », sans préciser laquelle, et le joueur rend son badge.';
+    $('svB').innerHTML='<button class="wide" data-v="non">« Non »</button><button class="wide" data-v="oui">« Oui », les deux cartes sont justes</button>';
+  }else{
+    $('svH').textContent='Retournement de situation';
+    $('svP').textContent='Le crime est résolu, mais le Témoin est en jeu. Après en avoir discuté avec le Complice, le Meurtrier désigne un joueur. Si c\'est le Témoin, le camp du Meurtrier gagne. Sinon, les Enquêteurs gagnent.';
+    $('svB').innerHTML='<button class="wide" data-t="1">C\'était le Témoin</button><button class="wide" data-t="0">Ce n\'était pas le Témoin</button>';
+  }}
+$('svB').onclick=e=>{const b=e.target.closest('button');if(!b||G.state!=='solve')return;const v=G.sv;vib(15);
+  if(b.dataset.by!=null){v.by=+b.dataset.by;v.step='verdict';save();draw(true);return}
+  if(b.dataset.v==='oui'&&G.cs.temoin){v.step='temoin';save();draw(true);return}
+  const by=v.by,ok=b.dataset.v!=='non',vu=b.dataset.t==='1',now=solveClose();pushHist(now);
+  const p=G.players.find(q=>pid(q)===by);if(!ok)p.badge=false;lg({k:'essai',j:by,t:now-G.start,m:G.roundN,ok:+ok});
+  if(ok){G.cs.end=vu?{camp:'meu',cause:'temoin',by}:{camp:'enq',cause:'resolu',by};openScore();return}
+  if(csNoBadge())return;
+  toast(`${p.name} rend son badge`);save();draw(true)};
+$('svBack').onclick=()=>{if(G.state!=='solve')return;const v=G.sv;
+  if(v.step==='who'){solveClose();save();draw(true);return}
+  v.step=v.step==='temoin'?'verdict':'who';save();draw(true)};
+
+/* clore le dossier : camp gagnant, puis révélation des rôles */
+const csCrimN=()=>1+(G.cs.complice?1:0)+(G.cs.info?1:0);
+function csScore(){
+  const sc=G.sc,c=G.cs,e=c.end&&c.end.camp===sc.camp?c.end:null,by=e&&e.by!=null?G.players.find(p=>pid(p)===e.by):null;
+  sc.crim=sc.crim||[];
+  const why=!e?'':{resolu:`${by?esc(by.name):''} a trouvé la Pièce à Conviction et l'Arme du Crime.`,temoin:'Le crime était résolu, mais le Meurtrier a démasqué le Témoin.',temps:'La troisième manche est terminée et le crime n\'est pas résolu.',badges:'Plus personne n\'a de badge pour résoudre le crime.'}[e.cause];
+  const side=(id,t,d)=>`<button class="campb" data-camp="${id}" aria-pressed="${sc.camp===id}"><b>${t}</b><span>${d}</span></button>`;
+  const who=['Meurtrier'].concat(c.complice?['Complice']:[],c.info?['Informateur']:[]);
+  return `<h2 style="margin-top:16px">Qui a gagné ?</h2>${why?`<p class="note" style="margin:0 0 10px">${why}</p>`:''}`+
+    side('enq','Les Enquêteurs',`Crime résolu${c.temoin?', Témoin non démasqué':''}`)+side('meu','Le camp du Meurtrier',c.temoin?'Crime non résolu, ou Témoin démasqué':'Crime non résolu')+
+    `<h2>Révélez vos rôles</h2><p class="note" style="margin:0 0 10px">Touche ${who.length>1?'les joueurs qui étaient ':'le joueur qui était '}${who.join(', ').replace(/, ([^,]*)$/,' et $1')}.</p>`+
+    `<div class="gpick">${G.players.filter(p=>!isMl(p)).map(p=>`<button data-cr="${pid(p)}" aria-pressed="${sc.crim.includes(pid(p))}"><i style="background:${p.c}"></i>${esc(p.name)}</button>`).join('')}</div>`+
+    (c.ev?`<button class="opt" id="csPerf" aria-pressed="${!!sc.perf}">Crime parfait : le Médecin Légiste avait rejoint le Meurtrier<i></i></button>`:'')}
+function csScoreTap(e){const sc=G.sc;let b;
+  if(b=e.target.closest('[data-camp]'))sc.camp=b.dataset.camp;
+  else if(b=e.target.closest('[data-cr]')){const i=+b.dataset.cr,k=sc.crim.indexOf(i);if(k>=0)sc.crim.splice(k,1);else{if(sc.crim.length>=csCrimN())sc.crim.shift();sc.crim.push(i)}}
+  else if(e.target.closest('#csPerf'))sc.perf=!sc.perf;
+  else return;
+  vib(12);renderScore();scSave()}
+function csValid(){
+  const sc=G.sc,c=G.cs,n=csCrimN();
+  if(!sc.camp){toast('Choisis le camp gagnant');return}
+  if(sc.crim.length!==n){toast(n>1?`Touche les ${n} joueurs du camp du Meurtrier`:'Touche le Meurtrier');return}
+  const bad=p=>sc.crim.includes(pid(p))||(isMl(p)&&!!sc.perf&&!!c.ev),e=c.end&&c.end.camp===sc.camp?c.end:null;
+  G.players.forEach(p=>p.r=isMl(p)?'Médecin Légiste':bad(p)?'Camp du Meurtrier':'Camp des Enquêteurs');
+  const cause=e?e.cause:null;
+  closeGame(G.players.filter(p=>bad(p)===(sc.camp==='meu')).map(pid),{type:'camp',camp:sc.camp,cause,by:e&&e.by!=null?e.by:null,
+    label:sc.camp==='enq'?'Crime résolu':cause==='temoin'?'Témoin démasqué':'Crime impuni',
+    roles:Object.fromEntries(CS_ROLES.map(([k])=>[k,!!c[k]])),perfect:!!sc.perf&&!!c.ev})}
 
 /* ---------- rendering ---------- */
 function draw(full){
@@ -2370,6 +2667,10 @@ function draw(full){
   const st=$('stage');
   if(full){
     $('gName').textContent=G.name;
+    const gd=guiding();$('game').classList.toggle('guiding',gd);if(gd)renderGuide();
+    $('bSolve').classList.toggle('hidden',!G.cs||!(phase()||{}).sol);
+    $('vSolve').classList.toggle('on',G.state==='solve');if(G.state==='solve')renderSolve();
+    $('mOrder').classList.toggle('hidden',!!G.cs);
     const col=G.mode==='simul'?'#f4f5f8':p.c;
     st.style.setProperty('--c',col);st.style.setProperty('--t',light(col)?'#08090c':'#ffffff');
     $('gWho').textContent=G.mode==='simul'?'Tous les joueurs':p.name;
@@ -2399,15 +2700,16 @@ function draw(full){
       $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
     $('pInfo').textContent=`Partie ${fmt(played(now))} · Admin ${fmt(G.adminMs)}`;
   }
+  if(guiding()){$('gdT').textContent=fmt((G.gEl||0)+(G.state==='guide'?now-G.since:0));return}
   if(sim()){drawSim(now,full);return}
   st.classList.remove('simview');
   const tEl=turnEl(now);
   $('gTime').textContent=fmt(tEl);
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
-  const L=G.chaps?`Chapitre ${G.chap}/${G.chaps}`:ph?`${mLbl()} · ${ph.n}`:mLbl();
-  const Rt=G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(ph.laps>1?`Tour ${G.lap+1}/${ph.laps}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
-  const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=''}
+  const L=G.cs?mLbl():G.chaps?`Chapitre ${G.chap}/${G.chaps}`:ph?`${mLbl()} · ${ph.n}`:mLbl();
+  const Rt=G.cs?`Théorie ${csTurn()}/${G.players.length-1}`:G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(ph.laps>1?`Tour ${G.lap+1}/${ph.laps}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
+  const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=G.cs?csTheo():''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
   const run=G.state==='run';
@@ -2440,10 +2742,10 @@ function renderOthers(){
   $('others').innerHTML=order.map((i,idx)=>{const q=G.players[i];
     if(sim())return `<button class="op${q.done?' ps':''}${q.out?' out':''}" data-i="${i}" style="--pc:${q.c};--pt:${light(q.c)?'#08090c':'#fff'};animation-delay:${idx*24}ms"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span>${fmt(q.left)}</span><em>${q.done?'fini ✓':'en cours'}</em></div></button>`;
     const v=G.mode==='bank'?q.left:q.used;
-    const tag=q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
-    return `<button style="--pc:${q.c};animation-delay:${idx*24}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span class="${v<0?'neg':''}">${fmt(v)}</span>${tag}</div></button>`}).join('');
+    const tag=G.cs?`<em>${isMl(q)?'légiste':q.badge?'badge':'sans badge'}</em>`:q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
+    return `<button style="--pc:${q.c};animation-delay:${idx*24}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed||(G.cs&&!isMl(q)&&!q.badge)?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b>${G.cs?'':`<span class="${v<0?'neg':''}">${fmt(v)}</span>`}${tag}</div></button>`}).join('');
   const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
-  $('others').classList.toggle('sim',sim());$('game').classList.toggle('simlay',sim());
+  $('others').classList.toggle('sim',sim());$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim());
   $('others').classList.toggle('hidden',G.mode==='simul');
 }
 function alerts(left){
@@ -2464,7 +2766,7 @@ function startLoop(){show('game');draw(true);if(!raf)raf=requestAnimationFrame(l
 $('stage').tabIndex=0;
 $('stage').addEventListener('pointerdown',e=>{if(e.button>0)return;const r=e.currentTarget.getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];unlockAudio();next()});
 $('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}});
-$('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run')return;const i=+b.dataset.i;if(!alive(i))return;goTo(i,{manual:true})});
+$('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run')return;const i=+b.dataset.i;if(!alive(i))return;if(G.cs){toast('Chacun parle à son tour, dans le sens horaire');return}goTo(i,{manual:true})});
 $('bPause').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bPause').onclick=e=>{e.stopPropagation();setState('pause')};
 $('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmediatePropagation()},true);
@@ -2493,16 +2795,16 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');cl
 $('bPass').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];passCur()};
 $('bUndo').onclick=undo;
-$('bMenu').onclick=()=>{sheetResume=G.state==='run'||G.state==='simul';if(sheetResume)setState('pause');$('sheet').classList.add('on')};
+$('bMenu').onclick=()=>{sheetResume=G.state==='run'||G.state==='simul'||G.state==='guide';if(sheetResume)setState('pause');$('sheet').classList.add('on')};
 const closeSheet=()=>{$('sheet').classList.remove('on');if(sheetResume)resume()};
 $('mClose').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 $('mTick').onclick=()=>{G.mute=!G.mute;save();closeSheet()};
 $('mRev').onclick=()=>{G.dir*=-1;save();closeSheet();draw(true)};
-$('mRound').onclick=()=>{$('sheet').classList.remove('on');if(G.chaps){const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endChapter(now);return}if(G.phases){const now=Date.now();G.state=G.back||'run';G.since=now;commit(now);pushHist(now);if(G.state==='run')endTurn(G.players[G.active],true);startPhase(G.ph+1);return}const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endRound(now)};
+$('mRound').onclick=()=>{$('sheet').classList.remove('on');if(G.chaps){const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endChapter(now);return}if(G.phases){const now=Date.now();G.state=G.back||'run';G.since=now;commit(now);pushHist(now);if(G.cs)draw(true);if(G.state==='run')endTurn(G.players[G.active],true);startPhase(G.ph+1);return}const now=Date.now();setState('run');commit(now);pushHist(now);endTurn(G.players[G.active],true);endRound(now)};
 $('mEnd').onclick=()=>{$('sheet').classList.remove('on');openScore()};
 $('mQuit').onclick=()=>{$('sheet').classList.remove('on');G.ended=true;save();home()};
-document.addEventListener('keydown',e=>{if(screen!=='game')return;if(e.key==='p'||e.key==='P')setState(G.state==='pause'?'run':'pause');if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
+document.addEventListener('keydown',e=>{if(screen!=='game')return;if(e.key==='p'||e.key==='P'){if(G.state==='pause')resume();else if(G.state!=='solve')setState('pause')}if((e.ctrlKey||e.metaKey)&&e.key==='z')undo()});
 
 /* ---------- end ---------- */
 function finish(rec){
@@ -2602,6 +2904,7 @@ const SHEETS={
     {k:'quest',l:'Parties de quête réussies',h:'× 3',m:3},
     {k:'shard',l:'Éclats de folie',h:'nombre × −1',m:-1}],
     tie:'Le moins d\'éclats de folie, puis le plus d\'unités sur le plateau.'},
+  csf:{kind:'csf',tie:''},
   world:{kind:'simple',l:'Points de victoire',h:'après le décompte final',tie:'Le plus de premières places de majorité au décompte final, puis le plus de cubes d\'influence sur le plateau.'},
   libre:{kind:'simple',l:'Score',neg:1,low:1,tie:''}
 };
@@ -2613,18 +2916,19 @@ function openScore(){
   if(!G||G.ended)return;
   const now=Date.now();commit(now);
   G.players.forEach((p,i)=>{if(p.id==null)p.id=i});
-  G.preScore={state:G.state,back:G.back,logN:G.log?G.log.length:0,adminSeg:G.adminSeg,simEl:G.simEl};
+  G.preScore={state:G.state,back:G.back,logN:G.log?G.log.length:0,adminSeg:G.adminSeg,simEl:G.simEl,gEl:G.gEl};
   if(G.mode!=='simul'&&(G.state==='run'||(G.state==='pause'&&G.back==='run')))lg(Object.assign(turnEntry(G.players[G.active],now),{fin:1}));
   closeSeg(now,true);
-  if(G.state==='run'||G.state==='simul')G.back=G.state;
+  if(G.state==='run'||G.state==='simul'||G.state==='guide')G.back=G.state;
   G.state='pause';G.since=now;G.endAt=now;G.playMs=played(now);
   G.sc=G.sc||{v:{},team:{},picks:[],manual:false,low:false,camp:null};
+  if(G.cs&&G.cs.end)G.sc.camp=G.cs.end.camp;
   save();renderScore();show('score');$('scBody').scrollTop=0;
 }
 function backToGame(){
   const ps=G.preScore||{};const now=Date.now();commit(now);
   if(G.log)G.log.length=Math.min(G.log.length,ps.logN??G.log.length);
-  G.state=ps.state||'pause';G.back=ps.back;G.adminSeg=ps.adminSeg||0;G.simEl=ps.simEl||0;G.since=now;
+  G.state=ps.state||'pause';G.back=ps.back;G.adminSeg=ps.adminSeg||0;G.simEl=ps.simEl||0;G.gEl=ps.gEl||0;G.since=now;if(G.cs)G.cs.end=null;
   delete G.endAt;delete G.playMs;delete G.preScore;
   save();startLoop();if(sheetResume&&G.state==='pause')resume();
 }
@@ -2639,6 +2943,7 @@ const anyScore=()=>Object.values(G.sc.v).some(o=>Object.values(o).some(v=>v!==''
 function renderScore(){
   const sp=sheetOf(G.game),P=G.players,sc=G.sc,g=gameOf(G.game);
   $('scSub').textContent=`${g.name} · ${human(G.playMs)} de jeu`;
+  if(sp.kind==='csf'){$('scBody').innerHTML=csScore();return}
   let h='';
   const camp=sp.kind==='camp'&&P.some(isBeast)&&P.some(p=>!isBeast(p));
   const crown='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 7.5l5 4L12 4l4.5 7.5 5-4L19.5 18h-15z"/></svg>';
@@ -2692,6 +2997,7 @@ $('scBody').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.
   const all=[...$('scBody').querySelectorAll('.sv')].sort((a,b)=>a.dataset.o-b.dataset.o);const n=all[all.indexOf(el)+1];if(n)n.focus();else el.blur()});
 $('scBody').addEventListener('focusin',e=>{const el=e.target.closest('.sv');if(el)setTimeout(()=>el.select&&el.select(),0)});
 $('scBody').addEventListener('click',e=>{const sc=G.sc;let b;
+  if(G.cs){csScoreTap(e);return}
   if(b=e.target.closest('[data-camp]')){sc.camp=b.dataset.camp;vib(15);$('scBody').querySelectorAll('[data-camp]').forEach(x=>x.setAttribute('aria-pressed',x===b));scSave();return}
   if(b=e.target.closest('[data-w]')){const id=+b.dataset.w,i=sc.picks.indexOf(id);if(i<0)sc.picks.push(id);else sc.picks.splice(i,1);b.setAttribute('aria-pressed',i<0);vib(12);scSave();return}
   if(b=e.target.closest('[data-tm]')){const id=+b.dataset.tm,t=b.dataset.t==='A'?'B':'A';sc.team[id]=t;b.dataset.t=t;b.textContent=t;vib(12);updTotals();scSave();return}
@@ -2701,6 +3007,7 @@ $('scBody').addEventListener('click',e=>{const sc=G.sc;let b;
 });
 $('bBackS').onclick=backToGame;
 $('bValid').onclick=()=>{
+  if(G.cs){csValid();return}
   const sp=sheetOf(G.game),P=G.players,sc=G.sc,t=totals();
   const camp=sp.kind==='camp'&&P.some(isBeast)&&P.some(p=>!isBeast(p));
   if(sc.manual||(sp.kind==='camp'&&!camp)){if(!sc.picks.length){toast('Touche le ou les vainqueurs');return}
@@ -2748,10 +3055,11 @@ function celebrate(rec){
   const col=W.length===1?W[0].color:r.type==='camp'?W[0].color:'#e5c158';
   w.style.setProperty('--wc',col);w.style.setProperty('--wt',light(col)?'#08090c':'#fff');
   $('wLbl').textContent=r.type==='camp'?(r.camp==='bete'?(W.length>1?'Victoire des Bêtes':'Victoire de la Bête'):'Victoire des chasseurs'):r.type==='equipes'?'Équipe victorieuse':W.length>1?'Victoire partagée':'Victoire';
-  const nm=W.map(p=>p.name);$('wName').textContent=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0]||'';
+  if(r.label)$('wLbl').textContent=r.label;
+  const nm=r.camp==='enq'?['Les Enquêteurs']:W.map(p=>p.name);$('wName').textContent=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0]||'';
   $('wName').style.fontSize=W.length>2?'32px':W.length>1?'38px':'';
   const sc=W[0]&&W[0].score;$('wScore').textContent=r.type==='equipes'?`${W.reduce((a,p)=>a+(p.score||0),0)} points`:sc!=null?`${String(sc).replace('-','−')} point${Math.abs(sc)>1?'s':''}`:'';
-  rankList($('wRank'),rec.players.filter(p=>!p.winner),false);
+  rankList($('wRank'),r.camp==='meu'?[]:rec.players.filter(p=>!p.winner),false);
   w.classList.remove('on');void w.offsetWidth;w.classList.add('on');
   vib([60,40,60,40,180]);unlockAudio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,i===3?.45:.16),i*110));
   const cols=[...new Set(W.map(p=>p.color).concat(['#f0c75e','#ffffff',col]))];
