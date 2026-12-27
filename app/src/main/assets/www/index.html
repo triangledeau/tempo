@@ -1162,6 +1162,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
 #vAdmin .cta.ghost{background:rgba(17,19,26,.09);border:1px solid rgba(17,19,26,.14);color:#11131a;box-shadow:none}
 #vAdmin .orow{background:rgba(17,19,26,.08);border-color:rgba(17,19,26,.1);color:#11131a}
 #vAdmin .orow small{color:#11131a;opacity:.55}
+#vAdmin .seg{background:rgba(17,19,26,.08);border-color:rgba(17,19,26,.1)}
+#vAdmin .seg button{color:#11131a;font-size:18px}
+#vAdmin .seg button[aria-pressed=true]{background:#11131a;color:#f5f4f0}
 #vAdmin .orow.drag{background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.18)}
 
 /* CS Files : étapes guidées avec rappel des règles */
@@ -1769,6 +1772,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
         <div id="csVar"></div>
       </div>
 
+      <div class="card hidden" id="coopBox">
+        <h2>Mode de jeu</h2>
+        <div class="seg" id="sCoop"></div>
+        <p class="note" id="sCoopNote"></p>
+      </div>
+
       <div class="card" id="modeBox">
         <h2>Façon de chronométrer</h2>
         <div class="seg" id="sMode"></div>
@@ -1900,8 +1909,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       <ol class="steps" id="aSteps"></ol>
       <p id="aTot"></p>
       <div id="aPickBox" class="hidden" style="margin-top:12px;width:100%;max-width:340px">
-        <p style="opacity:1;font-weight:700;margin-bottom:8px">Ordre de la manche suivante</p>
+        <p id="aPickT" style="opacity:1;font-weight:700;margin-bottom:8px">Ordre de la manche suivante</p>
         <div class="olist" id="aPick"></div>
+      </div>
+      <div id="aRndBox" class="hidden" style="margin-top:14px;width:100%;max-width:340px">
+        <p style="opacity:1;font-weight:700;margin-bottom:8px">Tours indiqués sur l'événement galactique</p>
+        <div class="seg" id="aRnd"></div>
       </div>
       <div class="vrow"><button class="cta ghost" id="bAdminUndo">Annuler</button><button class="cta" id="bAdminOut">Reprendre</button></div>
     </div>
@@ -2031,6 +2044,9 @@ const GAMES=[
     {n:'Menace',t:'admin',steps:['Dans chaque région de sa zone d\'intérêt : −2 PV par adversaire dont la MENACE dépasse sa Défense','États-Unis et UE s\'ignorent mutuellement (OTAN)']},
     {n:'Décompte',t:'admin',only:[3,6],steps:['Décompte des régions complètes','Bonus de majorité et capacités des puissances']}
    ],bg:'#101820',a:'#4aa3df',f:"'Space Grotesk',sans-serif",rule:'6 manches de 4 tours par joueur. L\'ordre du tour se refait à chaque manche, du moins avancé en points au plus avancé.'},
+  /* Voidfall : le nombre de tours de Focus est imprimé sur la carte Événement galactique du cycle (rnd = valeurs existantes, par cycle) */
+  {id:'void',mono:'Vo',name:'Voidfall',bank:45,inc:10,n:3,nmax:4,round:'phases',rounds:3,unit:'Cycle',draw:'all',first:'choose',adm:1,why:'Fin du cycle',
+   phases:[{n:'Préparation',t:'admin',order:1,rnd:{1:[3,4,5],2:[4,5,6],3:[5,6]}},{n:'Focus',t:'turns'},{n:'Évaluation',t:'simul'}],bg:'#1b0a24',a:'#e0559f',f:"'Space Grotesk',sans-serif",rule:'3 cycles. L\'événement galactique fixe le nombre de tours de chaque cycle.'},
   {id:'csf',mono:'CS',name:'CS Files',ns:[4,5,6,7,8,9,10,11,12,13,14],n:8,nmax:14,modes:['turn'],lim:30,bank:15,inc:0,round:'phases',rounds:3,first:'fixed',adm:0,
    phases:[
     {k:'roles',n:'Distribution des rôles',t:'guide',only:[1],adm:1,lb:'Préparation 1/3'},
@@ -2061,12 +2077,13 @@ const PAL={
   andro:[[R,'Rouge'],[B,'Bleu'],[V,'Vert'],[J,'Jaune']],
   sweet:[['#ff7eb6','Rose'],['#7fd1ff','Bleu ciel'],['#9be07a','Vert pomme'],['#ffd166','Jaune']],
   world:[['#2f6fd0','États-Unis'],['#d23c33','Chine'],['#f0c23a','Union européenne'],['#e9e6df','Russie']],
+  void:[['#2aa5d0','Bleu'],['#d43a86','Rose'],['#e2c531','Jaune'],['#3f9f4c','Vert']],
   csf:['#d23c33','#2f6fd0','#3d9a4a','#f0c23a','#ea7a2a','#7a4fb8','#22b8c8','#ec6fae','#e9e6df','#8a5a2b','#8bd450','#8a8f98','#1f7a72','#b9a3f0'].map(c=>[c,'']),
   wland:[[R,'Reine Rouge'],[B,'Alice'],[VI,'Chapelier Fou'],[V,'Jabberwock'],['#ec6fae','Chat du Cheshire']]
 };
 /* estimation : T = tours par joueur, R = manches, A = min d'admin par manche, U = part de la banque réellement consommée */
 const EST={narak:{T:30,R:5,A:2},dune:{T:30,R:10,A:3},root:{T:10,R:0,A:0},brass:{T:18,R:18,A:1},beast:{T:12,R:0,A:0},seti:{T:30,R:5,A:2},ark:{T:40,R:0,A:0},
-  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},libre:{T:20,R:0,A:0}};
+  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},void:{T:15,R:3,A:10},libre:{T:20,R:0,A:0}};
 function estimate(s){
   /* CS Files : préparation et crime (6 min), un rapport par manche (7 min en tout), puis une théorie par joueur et par manche */
   if(s.game==='csf')return {est:(13*60+3*(s.n-1)*s.lim*.85)*1000,max:null};
@@ -2147,7 +2164,7 @@ function home(){
   $('bResume').disabled=!active;
   if(active){
     G=saved;
-    $('rInfo').textContent=`${G.name} · ${G.players.length} joueurs · ${G.chaps?`chapitre ${G.chap}`:`manche ${G.roundN}`}`;
+    $('rInfo').textContent=`${G.name} · ${G.players.length} joueurs · ${G.chaps?`chapitre ${G.chap}`:`${(G.unit||'Manche').toLowerCase()} ${G.roundN}`}`;
   }else{
     $('rInfo').textContent='Aucune partie en cours';
   }
@@ -2191,6 +2208,10 @@ function renderSetup(){
   const free=S.game==='libre';
   chips($('sN'),S.ns,S.n,v=>{S.n=v;fixPlayers();if(S.game==='csf')csSuggest()});
   csSetup();
+  if(gameOf(S.game).draw==='all')$('sPlH').textContent='Joueurs';
+  $('coopBox').classList.toggle('hidden',S.game!=='void');
+  if(S.game==='void'){$('phH').textContent='Déroulé d\'un cycle';seg($('sCoop'),[['0','Compétitif'],['1','Coopératif']],S.coop?1:0,v=>S.coop=+v);
+    $('sCoopNote').textContent=S.coop?'Le groupe gagne si chaque joueur atteint l\'Influence du Néant.':'Le joueur qui a le plus d\'Influence gagne.'}
   $('overBox').classList.toggle('hidden',!free||S.mode!=='bank');
   if($('sPlayers').children.length!==S.n||!$('sPlayers').contains(document.activeElement))
     $('sPlayers').innerHTML=S.players.map((p,i)=>`<div class="prow"><button class="sw" data-i="${i}" style="background:${p.c}" aria-label="Changer la couleur"></button><div class="pin"><input id="pn${i}" data-i="${i}" value="${esc(p.name)}" maxlength="18" autocomplete="off">${p.r?`<small>${esc(p.r)}</small>`:''}</div><span class="ib gripb"><span class="grip" aria-label="Glisser pour déplacer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>`).join('');
@@ -2227,7 +2248,7 @@ function renderSetup(){
   const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis l'écran Initiative ou le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
   $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
     S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
-  if(gp)$('sPh').innerHTML=gp.filter(d=>d.need!=='agents'||csAgents(S.cs)).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+d.laps+' tour'+(d.laps>1?'s':'')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  if(gp)$('sPh').innerHTML=gp.filter(d=>d.need!=='agents'||csAgents(S.cs)).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+(d.laps?d.laps+' tour'+(d.laps>1?'s':''):'nombre de tours selon l\'événement galactique')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
@@ -2271,7 +2292,7 @@ $('bBack1').onclick=openLib;
 /* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
 const AW=1000;let crop=null;
 /* visuels de boîte embarqués (photos d'Antoine) ; une photo importée les remplace */
-const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet','csf'];
+const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet','csf','void'];
 const artOf=id=>store.get('art.'+id)||(BOX.includes(id)?'box/'+id+'.jpg':null);
 function artHead(){
   const art=artOf(S.game),g=gameOf(S.game),h=$('sHead');
@@ -2322,6 +2343,7 @@ function newGame(){
     active:0,lead:0,lap:0,dir:1,state:'run',since:now,turnStart:now,turnOff:0,adminMs:0,adminSeg:0,pausedMs:0,start:now,roundN:1,tt:0,hist:[],log:[],ended:false,pick:false,simEl:0};
   const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds;
   if(gd.unit)G.unit=gd.unit;
+  if(S.game==='void')G.coop=!!S.coop;
   if(S.game==='csf'){G.cs=Object.assign({},S.cs,{ml:null,end:null,drop:null});G.gEl=0;G.gl=0;G.players.forEach(p=>p.badge=true)}
   if(gd.eras&&S.mode==='bank'){G.per=gd.eras[G.players.length]||8;G.rounds=2*G.per}
   if(gd.chaps){G.chaps=gd.chaps;G.chap=1}
@@ -2329,9 +2351,12 @@ function newGame(){
   if(gd.order==='hege'){const k=p=>'wmcs'.indexOf(hegeClass(p));G.players.sort((a,b)=>k(a)-k(b))}
   if(S.game==='beast'){const b=p=>/^Bête/.test(p.r)?0:1;G.players.sort((x,y)=>b(x)-b(y))}
   /* premier joueur tiré au sort quand les règles ne le fixent pas (World Order : ordre choisi en Préparation ; Hegemony, Beast : ordre imposé) */
-  let first=-1;if(gd.ask&&G.players.length>1){G.state='init';G.askStart=1}else if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
+  let first=-1;
+  /* Voidfall : tout l'ordre du tour est tiré au sort au cycle 1, pas seulement le premier joueur */
+  if(gd.draw==='all'){const P=G.players;for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}first=0}
+  else if(gd.ask&&G.players.length>1){G.state='init';G.askStart=1}else if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
   alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);if(first>=0&&G.phases)draw(true);
-  if(first>=0)announce(`${G.players[first].name} commence`,'Premier joueur tiré au sort');
+  if(first>=0)announce(`${G.players[first].name} commence`,gd.draw==='all'?'Ordre du tour tiré au sort':'Premier joueur tiré au sort');
 }
 const save=()=>store.set('game',G);
 // charge the time since the last event to whoever owns it
@@ -2376,7 +2401,7 @@ function goTo(i,{auto=false,bonus=true,manual=false}={}){
   if(!manual&&crossesLead(from,i))G.tt=(G.tt||0)+1;
   if(G.round==='laps'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=G.laps){endRound(now);return}}
   const d=phase();
-  if(d&&d.t==='turns'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=d.laps){startPhase(G.ph+1);return}}
+  if(d&&d.t==='turns'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=lapsOf(d)){startPhase(G.ph+1);return}}
   if(d&&d.t==='seq'){G.seqN++;if(G.seqN>=G.players.filter(x=>!x.out).length){startPhase(G.ph+1);return}}
   G.active=i;G.turnStart=now;G.turnOff=0;
   vib(auto?[60,40,60]:18);flash();save();draw(true);
@@ -2415,7 +2440,7 @@ function startPhase(k){
   for(let guard=0;guard<40;guard++){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;if(G.cs){G.turnStart=now;G.turnOff=0;G.cs.end={camp:'meu',cause:'temps'}}openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
-  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;G.pc=0;G.players.forEach(p=>p.passed=false);
+  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.players.forEach(p=>p.passed=false);
   if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
   if(d.t==='guide'){G.state='guide';G.gEl=0;G.gl=0;G.since=now;G.turnStart=now;G.turnOff=0;if(d.k!=='roles')vib([30,50,30]);save();draw(true);return}
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
@@ -2429,6 +2454,8 @@ function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.p
     /* phase simultanée en plusieurs tours (Beast : tours de draft de l'Aube) */
     const N=repsOf(phase());if(N&&(G.rep||1)<N){closeSeg(now,true);G.rep=(G.rep||1)+1;G.players.forEach(x=>{x.done=!!x.out;x.simAt=undefined});vib([30,50,30]);beep(620,.12);save();draw(true);return}
     startPhase(G.ph+1);return}save();draw(true)}
+/* tours de table d'une phase « turns » : fixes, ou choisis en Préparation (Voidfall) */
+const lapsOf=d=>d.laps||G.evR||5;
 const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
 function announce(t,sub){const a=$('ann');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');vib([30,50,30]);beep(620,.18)}
 function resume(){setState(G.back||'run')}
@@ -2688,6 +2715,9 @@ function draw(full){
     $('aWhy').textContent=G.why2||'Temps admin';
     $('aPickBox').classList.toggle('hidden',!G.pick);
     if(G.pick)$('aPick').innerHTML=orderRows(roundOrder());
+    const rnd=G.state==='admin'&&G.phAdmin&&phase().rnd;$('aRndBox').classList.toggle('hidden',!rnd);
+    $('aPickT').textContent=rnd?'Ordre du tour de ce cycle':'Ordre de la manche suivante';
+    if(rnd)$('aRnd').innerHTML=rnd[G.roundN].map(v=>`<button data-v="${v}" aria-pressed="${v===G.evR}">${v}</button>`).join('');
     $('bAdminUndo').disabled=!G.hist.length;$('vOrder').classList.toggle('on',!!G.ord);if(G.ord)$('oList').innerHTML=orderRows(G.ord);
     $('mRev').classList.toggle('hidden',G.game!=='libre');
     $('mTick').querySelector('span').textContent=G.mute?'Réactiver le tic-tac':'Couper le tic-tac';
@@ -2708,7 +2738,7 @@ function draw(full){
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
   const L=G.cs?mLbl():G.chaps?`Chapitre ${G.chap}/${G.chaps}`:ph?`${mLbl()} · ${ph.n}`:mLbl();
-  const Rt=G.cs?`Théorie ${csTurn()}/${G.players.length-1}`:G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(ph.laps>1?`Tour ${G.lap+1}/${ph.laps}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
+  const Rt=G.cs?`Théorie ${csTurn()}/${G.players.length-1}`:G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(lapsOf(ph)>1?`Tour ${G.lap+1}/${lapsOf(ph)}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
   const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=G.cs?csTheo():''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
@@ -2773,7 +2803,8 @@ $('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmedia
 $('bPlay').onclick=resume;
 $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
 $('bAdmin').onclick=()=>{const now=Date.now();commit(now);pushHist(now);setState('admin','Temps admin')};
-$('bAdminOut').onclick=()=>{if(G.phAdmin){const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
+$('aRnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.evR=+b.dataset.v;vib(12);save();draw(true)};
+$('bAdminOut').onclick=()=>{if(G.phAdmin){if(phase().rnd&&!G.evR){toast('Choisis le nombre de tours du cycle');return}const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
 /* Arcs : la manche est déjà close, on termine le chapitre depuis l'écran Initiative */
 $('iChap').onclick=()=>{if(G.state!=='init'||!G.chaps)return;const now=Date.now();commit(now);pushHist(now);G.roundN=Math.max(1,G.roundN-1);endChapter(now,true)};
 /* Arcs / Dune / Wonderland's War : qui a l'initiative ou commence */
@@ -2904,10 +2935,21 @@ const SHEETS={
     {k:'quest',l:'Parties de quête réussies',h:'× 3',m:3},
     {k:'shard',l:'Éclats de folie',h:'nombre × −1',m:-1}],
     tie:'Le moins d\'éclats de folie, puis le plus d\'unités sur le plateau.'},
+  void:{kind:'simple',l:'Influence',h:'après l\'évaluation du cycle 3',tie:'Le moins de Corruption sur son plateau Maison et ses secteurs contrôlés ; sinon victoire partagée.'},
   csf:{kind:'csf',tie:''},
   world:{kind:'simple',l:'Points de victoire',h:'après le décompte final',tie:'Le plus de premières places de majorité au décompte final, puis le plus de cubes d\'influence sur le plateau.'},
   libre:{kind:'simple',l:'Score',neg:1,low:1,tie:''}
 };
+/* Voidfall coopératif : chaque joueur doit atteindre l'Influence du Néant ; la 4e Catastrophe fait perdre aussitôt */
+const COOP_V=-1;
+const coopGoal=()=>scVal('void',COOP_V);
+function coopValid(){
+  const sc=G.sc,P=G.players,goal=coopGoal();
+  const end=(win,cause)=>closeGame(win?P.map(p=>p.id):[],{type:'coop',win,cause,goal,label:win?'Victoire collective':'Défaite collective'});
+  if(sc.cata)return end(false,'catastrophe');
+  if(goal==null){toast('Saisis l\'Influence du Néant');return}
+  if(P.some(p=>scVal('vp',p.id)==null)){toast('Saisis l\'Influence de chaque joueur');return}
+  const win=P.every(p=>scVal('vp',p.id)>=goal);end(win,win?null:'influence')}
 const sheetOf=g=>SHEETS[g]||SHEETS.libre;
 const isBeast=p=>/^bête/i.test(p.r||'');
 let scT=0;
@@ -2967,6 +3009,11 @@ function renderScore(){
     h+=`<h2 style="margin-top:${teamsOn()?6:16}px">${esc(sp.l)}${sp.h?` · ${esc(sp.h)}`:''}</h2>`;
     h+=P.map((p,i)=>`<div class="srow" data-p="${p.id}" style="animation-delay:${i*26}ms"><i style="background:${p.c}"></i><div class="nm">${crown}<div><b>${esc(p.name)}</b>${p.r?`<small>${esc(p.r)}</small>`:''}</div></div>${teamsOn()?`<button class="tm" data-tm="${p.id}" data-t="${teamOf(p,i)}" aria-label="Équipe">${teamOf(p,i)}</button>`:''}${sp.neg?`<button class="sgn" data-sg="${p.id}" aria-label="Changer le signe">±</button>`:''}${inp(p,'vp',i)}</div>`).join('');
   }
+  if(G.coop){
+    if(sc.cata)h='';
+    else h+=`<h2 style="margin-top:16px">Influence du Néant</h2><div class="srow"><i style="background:#ea6a2a"></i><div class="nm"><div><b>À atteindre par chacun</b></div></div>${inp({id:COOP_V,c:'#ea6a2a'},'void',99)}</div>`;
+    h+=`<button class="opt" id="scCata" aria-pressed="${!!sc.cata}">Perdu à la 4e Catastrophe<i></i></button>`;
+    $('scBody').innerHTML=h;updTotals();return}
   if(sc.manual||(sp.kind==='camp'&&!camp)){
     h+=`<h2 style="margin-top:16px">${sp.kind==='camp'?'Qui a gagné ?':'Vainqueur'}</h2><p class="note" style="margin-top:0">${esc(sp.specialH||'Touche le ou les vainqueurs.')}</p><div class="wpick" id="scPick">${P.map(p=>`<button data-w="${p.id}" aria-pressed="${sc.picks.includes(p.id)}"><i style="background:${p.c}"></i>${esc(p.name)}</button>`).join('')}</div>`;
   }
@@ -2983,7 +3030,7 @@ function updTotals(){
   }
   const has=anyScore();
   const best=G.sc.low?Math.min(...P.map(p=>t[p.id])):Math.max(...P.map(p=>t[p.id]));
-  for(const p of P){const lead=has&&t[p.id]===best;
+  for(const p of P){const lead=G.coop?coopGoal()!=null&&scVal('vp',p.id)!=null&&t[p.id]>=coopGoal():has&&t[p.id]===best;
     const tt=document.querySelector(`[data-t="${p.id}"]`);if(tt){tt.textContent=has||sp.base?String(t[p.id]).replace('-','−'):'–';tt.classList.toggle('lead',lead)}
     const hd=document.querySelector(`.hd[data-p="${p.id}"]`);if(hd)hd.classList.toggle('lead',lead);
     const sr=document.querySelector(`.srow[data-p="${p.id}"]`);if(sr)sr.classList.toggle('lead',lead&&!teamsOn())}
@@ -3002,12 +3049,14 @@ $('scBody').addEventListener('click',e=>{const sc=G.sc;let b;
   if(b=e.target.closest('[data-w]')){const id=+b.dataset.w,i=sc.picks.indexOf(id);if(i<0)sc.picks.push(id);else sc.picks.splice(i,1);b.setAttribute('aria-pressed',i<0);vib(12);scSave();return}
   if(b=e.target.closest('[data-tm]')){const id=+b.dataset.tm,t=b.dataset.t==='A'?'B':'A';sc.team[id]=t;b.dataset.t=t;b.textContent=t;vib(12);updTotals();scSave();return}
   if(b=e.target.closest('[data-sg]')){const inp=b.parentNode.querySelector('.sv');const v=inp.value;inp.value=v.startsWith('-')?v.slice(1):'-'+v;inp.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(e.target.closest('#scCata')){sc.cata=!sc.cata;renderScore();scSave();return}
   if(e.target.closest('#scMan')){sc.manual=!sc.manual;renderScore();scSave();return}
   if(e.target.closest('#scLow')){sc.low=!sc.low;e.target.closest('#scLow').setAttribute('aria-pressed',sc.low);updTotals();scSave();return}
 });
 $('bBackS').onclick=backToGame;
 $('bValid').onclick=()=>{
   if(G.cs){csValid();return}
+  if(G.coop){coopValid();return}
   const sp=sheetOf(G.game),P=G.players,sc=G.sc,t=totals();
   const camp=sp.kind==='camp'&&P.some(isBeast)&&P.some(p=>!isBeast(p));
   if(sc.manual||(sp.kind==='camp'&&!camp)){if(!sc.picks.length){toast('Touche le ou les vainqueurs');return}
@@ -3032,7 +3081,7 @@ function askTie(opts,done){const sp=sheetOf(G.game);
 $('tieBack').onclick=()=>$('vTie').classList.remove('on');
 /* enregistrement : localStorage « tempo.games » (+ fichier JSON côté Android), format stable pour les statistiques */
 function closeGame(winners,result){
-  const sp=sheetOf(G.game),t=totals(),P=G.players,g=gameOf(G.game),scored=result.type==='points'||result.type==='equipes';
+  const sp=sheetOf(G.game),t=totals(),P=G.players,g=gameOf(G.game),scored=result.type==='points'||result.type==='equipes'||(result.type==='coop'&&result.cause!=='catastrophe');
   const rankOf=p=>winners.includes(p.id)?1:result.type!=='points'?2:1+P.filter(q=>winners.includes(q.id)||(G.sc.low?t[q.id]<t[p.id]:t[q.id]>t[p.id])).length;
   const detail=p=>{if(!scored)return null;if(sp.kind!=='sheet')return null;const d={};for(const f of sp.fields){if(f.no&&f.no(p))continue;d[f.k]={v:scVal(f.k,p.id),pts:fieldPts(f,p)}}if(sp.base)d.base={v:null,pts:sp.base};return d};
   const rec={v:1,id:'g'+G.start,game:G.game,name:g.name,start:new Date(G.start).toISOString(),end:new Date(G.endAt).toISOString(),
@@ -3052,15 +3101,18 @@ function rankList(el,players,full){const ps=players.slice().sort((a,b)=>a.rank-b
   el.classList.toggle('hidden',!ps.length)}
 function celebrate(rec){
   const W=rec.players.filter(p=>p.winner),r=rec.result,w=$('win');
-  const col=W.length===1?W[0].color:r.type==='camp'?W[0].color:'#e5c158';
+  const lost=r.type==='coop'&&!r.win;
+  const col=lost?'#7d2636':W.length===1?W[0].color:r.type==='camp'?W[0].color:'#e5c158';
   w.style.setProperty('--wc',col);w.style.setProperty('--wt',light(col)?'#08090c':'#fff');
   $('wLbl').textContent=r.type==='camp'?(r.camp==='bete'?(W.length>1?'Victoire des Bêtes':'Victoire de la Bête'):'Victoire des chasseurs'):r.type==='equipes'?'Équipe victorieuse':W.length>1?'Victoire partagée':'Victoire';
   if(r.label)$('wLbl').textContent=r.label;
-  const nm=r.camp==='enq'?['Les Enquêteurs']:W.map(p=>p.name);$('wName').textContent=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0]||'';
+  w.querySelector('.crown').style.display=lost?'none':'';
+  const nm=lost?['Le Néant l\'emporte']:r.camp==='enq'?['Les Enquêteurs']:W.map(p=>p.name);$('wName').textContent=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0]||'';
   $('wName').style.fontSize=W.length>2?'32px':W.length>1?'38px':'';
-  const sc=W[0]&&W[0].score;$('wScore').textContent=r.type==='equipes'?`${W.reduce((a,p)=>a+(p.score||0),0)} points`:sc!=null?`${String(sc).replace('-','−')} point${Math.abs(sc)>1?'s':''}`:'';
-  rankList($('wRank'),r.camp==='meu'?[]:rec.players.filter(p=>!p.winner),false);
+  const sc=W[0]&&W[0].score;$('wScore').textContent=r.type==='coop'?(r.cause==='catastrophe'?'4e Catastrophe':`${r.goal} d'Influence à atteindre`):r.type==='equipes'?`${W.reduce((a,p)=>a+(p.score||0),0)} points`:sc!=null?`${String(sc).replace('-','−')} point${Math.abs(sc)>1?'s':''}`:'';
+  rankList($('wRank'),r.camp==='meu'?[]:r.cause==='catastrophe'?[]:rec.players.filter(p=>!p.winner),false);
   w.classList.remove('on');void w.offsetWidth;w.classList.add('on');
+  if(lost){vib([200,80,200]);return}
   vib([60,40,60,40,180]);unlockAudio();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,i===3?.45:.16),i*110));
   const cols=[...new Set(W.map(p=>p.color).concat(['#f0c75e','#ffffff',col]))];
   confetti(cols);setTimeout(()=>confetti(cols,1),380);
