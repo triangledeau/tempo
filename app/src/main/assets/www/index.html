@@ -1043,6 +1043,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
   pointer-events:none;
 }
 .others.sim .op i,.others.sim .op::after{display:none}
+.others.sim.c3 .op{padding:12px 10px}
+.others.sim.c3 .op span{font-size:clamp(17px,5.4vw,22px)}
+@media(max-height:700px){#game.simlay .stage{height:252px}}
 .others.sim .op b{font-size:18px;font-weight:700;max-width:100%;color:inherit}
 .others.sim .op span{font-size:25px;color:inherit}
 .others.sim .op em{display:block;margin:2px 0 0;color:inherit;opacity:.76;font-size:11.5px}
@@ -1403,6 +1406,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
   -webkit-backdrop-filter:blur(10px);
   z-index:2;
 }
+.stab.wide{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:4px}
+.stab.wide::-webkit-scrollbar{display:none}
+.stab.wide .lb,.stab.wide .tl,.stab.wide .hd:first-child{position:sticky;left:0;z-index:3;background:var(--bg)}
 .stab .hd i{width:100%;height:5px;border-radius:99px}
 .stab .hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .stab .lb{padding:4px 2px;display:flex;flex-direction:column;justify-content:center}
@@ -1778,6 +1784,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
         <p class="note" id="sCoopNote"></p>
       </div>
 
+      <div class="card hidden" id="tradeBox">
+        <h2>Limite de la phase Commerce</h2>
+        <div class="seg" id="sTrade"></div>
+        <p class="note" id="sTradeNote"></p>
+      </div>
+
       <div class="card" id="modeBox">
         <h2>Façon de chronométrer</h2>
         <div class="seg" id="sMode"></div>
@@ -1835,7 +1847,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
           <p class="note" id="sRoundNote"></p>
         </div>
         <div class="divider"></div>
-        <h2>Tic-tac pendant le tour</h2>
+        <h2 id="tkH">Tic-tac pendant le tour</h2>
         <div class="seg" id="sTick"></div>
         <p class="note" id="sTickNote"></p>
       </div>
@@ -1856,7 +1868,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
     <div class="sheet" id="cSheet"><div style="max-height:80%;overflow-y:auto">
       <p class="note" style="margin:2px 8px 4px">Couleur de <b id="cName" style="color:#fff"></b></p>
       <h2 id="cOwnH" style="margin:12px 8px 8px">Couleurs du jeu</h2><div class="cgrid" id="cOwn"></div>
-      <h2 style="margin:16px 8px 8px">Autres couleurs</h2><div class="cgrid gen" id="cGen"></div>
+      <h2 id="cGenH" style="margin:16px 8px 8px">Autres couleurs</h2><div class="cgrid gen" id="cGen"></div>
       <label class="cfree">Couleur libre <input type="color" id="cFree"></label>
       <button class="sclose" id="cClose">Fermer</button>
     </div></div>
@@ -2047,6 +2059,12 @@ const GAMES=[
   /* Voidfall : le nombre de tours de Focus est imprimé sur la carte Événement galactique du cycle (rnd = valeurs existantes, par cycle) */
   {id:'void',mono:'Vo',name:'Voidfall',bank:45,inc:10,n:3,nmax:4,round:'phases',rounds:3,unit:'Cycle',draw:'all',first:'choose',adm:1,why:'Fin du cycle',
    phases:[{n:'Préparation',t:'admin',order:1,rnd:{1:[3,4,5],2:[4,5,6],3:[5,6]}},{n:'Focus',t:'turns'},{n:'Évaluation',t:'simul'}],bg:'#1b0a24',a:'#e0559f',f:"'Space Grotesk',sans-serif",rule:'3 cycles. L\'événement galactique fixe le nombre de tours de chaque cycle.'},
+  /* Confluence Sidérale : tout est simultané, sans premier joueur. Le Commerce s'arrête quand il ne reste qu'un joueur (rest).
+     Au tour 6, l'étape de Confluence est remplacée par le décompte, mais les Zeth volent quand même, juste après l'Économie. */
+  {id:'sid',mono:'Co',name:'Confluence Sidérale',ns:[4,5,6,7,8,9],bank:75,inc:0,n:5,nmax:9,round:'phases',rounds:6,unit:'Tour',draw:0,first:'fixed',adm:0,noOrd:1,
+   phases:[{n:'Commerce',t:'simul',rest:1},{n:'Économie',t:'simul'},
+    {n:'Partage des technologies',t:'admin',skip:[6]},{n:'Mises secrètes',t:'simul',skip:[6]},{n:'Enchères colonies',t:'admin',skip:[6]},{n:'Enchères recherche',t:'admin',skip:[6]},
+    {n:'Vol des Zeth',t:'solo',role:'Zeth'}],bg:'#0b1230',a:'#e2b23c',f:"'Space Grotesk',sans-serif",rule:'6 tours simultanés : Commerce, Économie, Confluence. Le dernier s\'arrête après l\'Économie.'},
   {id:'csf',mono:'CS',name:'CS Files',ns:[4,5,6,7,8,9,10,11,12,13,14],n:8,nmax:14,modes:['turn'],lim:30,bank:15,inc:0,round:'phases',rounds:3,first:'fixed',adm:0,
    phases:[
     {k:'roles',n:'Distribution des rôles',t:'guide',only:[1],adm:1,lb:'Préparation 1/3'},
@@ -2078,21 +2096,24 @@ const PAL={
   sweet:[['#ff7eb6','Rose'],['#7fd1ff','Bleu ciel'],['#9be07a','Vert pomme'],['#ffd166','Jaune']],
   world:[['#2f6fd0','États-Unis'],['#d23c33','Chine'],['#f0c23a','Union européenne'],['#e9e6df','Russie']],
   void:[['#2aa5d0','Bleu'],['#d43a86','Rose'],['#e2c531','Jaune'],['#3f9f4c','Vert']],
+  sid:[['#ef7a26','Kt\'Zr\'Kt\'Rtl'],['#3fae3a','Caylion'],['#d92b2f','Kjasjavikalimm'],['#f2d01f','Faderan'],['#45a9e0','Im\'dril'],['#2f55b8','Eni Et'],['#8f8a85','Unity'],['#5a3a9e','Yengii'],['#b0309c','Zeth']],
   csf:['#d23c33','#2f6fd0','#3d9a4a','#f0c23a','#ea7a2a','#7a4fb8','#22b8c8','#ec6fae','#e9e6df','#8a5a2b','#8bd450','#8a8f98','#1f7a72','#b9a3f0'].map(c=>[c,'']),
   wland:[[R,'Reine Rouge'],[B,'Alice'],[VI,'Chapelier Fou'],[V,'Jabberwock'],['#ec6fae','Chat du Cheshire']]
 };
 /* estimation : T = tours par joueur, R = manches, A = min d'admin par manche, U = part de la banque réellement consommée */
 const EST={narak:{T:30,R:5,A:2},dune:{T:30,R:10,A:3},root:{T:10,R:0,A:0},brass:{T:18,R:18,A:1},beast:{T:12,R:0,A:0},seti:{T:30,R:5,A:2},ark:{T:40,R:0,A:0},
-  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},void:{T:15,R:3,A:10},libre:{T:20,R:0,A:0}};
+  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},void:{T:15,R:3,A:10},sid:{T:0,R:5,A:6},libre:{T:20,R:0,A:0}};
 function estimate(s){
   /* CS Files : préparation et crime (6 min), un rapport par manche (7 min en tout), puis une théorie par joueur et par manche */
   if(s.game==='csf')return {est:(13*60+3*(s.n-1)*s.lim*.85)*1000,max:null};
   let e=EST[s.game]||EST.libre;const U=.85,gd=gameOf(s.game);if(gd.eras){const r=2*(gd.eras[s.n]||8);e=Object.assign({},e,{T:r,R:r})}
   if(s.mode!=='bank'){const per=s.mode==='turn'?s.lim*.7:s.lim;const play=s.mode==='turn'?s.n*e.T*per:e.T*per;const adm=e.R*e.A*60;return {est:(play+adm)*1000,max:null}}
   const cap=s.bank*60+s.inc*e.T, adm=e.R*e.A*60;
+  /* Confluence Sidérale : toutes les banques tournent en même temps */
+  if(gd.noOrd)return {est:(cap*U+adm)*1000,max:(cap+adm)*1000,cap,adm,T:0,all:1};
   return {est:(s.n*cap*U+adm)*1000,max:(s.n*cap+adm)*1000,cap,adm,T:e.T}}
 const palOf=id=>(PAL[id]||[]).concat(COLORS.map(c=>[c,'']));
-const NAMES=['Antoine','Joueur 2','Joueur 3','Joueur 4','Joueur 5','Joueur 6','Joueur 7','Joueur 8'];
+const NAMES=['Antoine','Joueur 2','Joueur 3','Joueur 4','Joueur 5','Joueur 6','Joueur 7','Joueur 8','Joueur 9'];
 const store={get(k){try{return JSON.parse(localStorage.getItem('tempo.'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('tempo.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('tempo.'+k)}catch(e){}}};
 const gameOf=id=>GAMES.find(g=>g.id===id)||GAMES[GAMES.length-1];
 
@@ -2212,6 +2233,11 @@ function renderSetup(){
   $('coopBox').classList.toggle('hidden',S.game!=='void');
   if(S.game==='void'){$('phH').textContent='Déroulé d\'un cycle';seg($('sCoop'),[['0','Compétitif'],['1','Coopératif']],S.coop?1:0,v=>S.coop=+v);
     $('sCoopNote').textContent=S.coop?'Le groupe gagne si chaque joueur atteint l\'Influence du Néant.':'Le joueur qui a le plus d\'Influence gagne.'}
+  const noOrd=!!gameOf(S.game).noOrd;$('tradeBox').classList.toggle('hidden',S.game!=='sid');
+  if(noOrd){S.inc=0;$('sPlH').textContent='Joueurs et espèces';$('phH').textContent='Déroulé d\'un tour';$('tkH').textContent='Tic-tac pendant les phases';
+    seg($('sTrade'),[['0','Aucune'],['1','10 min']],S.tlim?1:0,v=>S.tlim=+v);
+    $('sTradeNote').textContent=S.tlim?'Règle optionnelle du livret : à 10 min, on passe à l\'Économie.':'Le Commerce s\'arrête quand il ne reste plus qu\'un joueur à négocier.'}
+  else $('tkH').textContent='Tic-tac pendant le tour';
   $('overBox').classList.toggle('hidden',!free||S.mode!=='bank');
   if($('sPlayers').children.length!==S.n||!$('sPlayers').contains(document.activeElement))
     $('sPlayers').innerHTML=S.players.map((p,i)=>`<div class="prow"><button class="sw" data-i="${i}" style="background:${p.c}" aria-label="Changer la couleur"></button><div class="pin"><input id="pn${i}" data-i="${i}" value="${esc(p.name)}" maxlength="18" autocomplete="off">${p.r?`<small>${esc(p.r)}</small>`:''}</div><span class="ib gripb"><span class="grip" aria-label="Glisser pour déplacer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span></span></div>`).join('');
@@ -2220,8 +2246,8 @@ function renderSetup(){
   seg($('sMode'),ms.map(k=>[k,MODES[k].lbl]),S.mode,v=>S.mode=v);
   $('sModeNote').textContent=MODES[S.mode].note;
   const bank=S.mode==='bank';
-  $('incBox').classList.toggle('hidden',!bank);
-  $('sIncOn').classList.toggle('hidden',!bank);
+  $('incBox').classList.toggle('hidden',!bank||noOrd);
+  $('sIncOn').classList.toggle('hidden',!bank||noOrd);
   const r=$('sBank');
   if(bank){$('bankLbl').textContent='Banque par joueur';r.min=1;r.max=90;r.step=1;r.value=S.bank;$('sBankV').textContent=S.bank;$('sBankU').textContent='min';
     chips($('sBankQ'),[10,15,20,25,30,45,60],S.bank,v=>S.bank=v,' min')}
@@ -2248,14 +2274,14 @@ function renderSetup(){
   const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis l'écran Initiative ou le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
   $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
     S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
-  if(gp)$('sPh').innerHTML=gp.filter(d=>d.need!=='agents'||csAgents(S.cs)).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?'simultané':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+(d.laps?d.laps+' tour'+(d.laps>1?'s':''):'nombre de tours selon l\'événement galactique')}${d.skip?` (sauf manche ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  if(gp)$('sPh').innerHTML=gp.filter(d=>(d.need!=='agents'||csAgents(S.cs))&&(!d.role||S.players.some(p=>p.r===d.role))).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?(d.rest?'simultané, jusqu\'à ce qu\'il ne reste qu\'un joueur':'simultané'):d.t==='solo'?'les '+d.role+' seuls':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+(d.laps?d.laps+' tour'+(d.laps>1?'s':''):'nombre de tours selon l\'événement galactique')}${d.skip?` (sauf ${(gameOf(S.game).unit||'manche').toLowerCase()} ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
-  $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de tour. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
+  $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de ${noOrd?'phase':'tour'}. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
   const E=estimate(S);
   $('sMaxL').textContent=bank?'Durée maximale':'Durée estimée';
   $('sMax').textContent=bank?human(E.max):'≈ '+human(E.est);
-  if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
+  if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=E.all?`${human(E.cap*1000)} de banque,<br>tous en même temps<br>+ admin ≈ ${human(E.adm*1000)}`:`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
   else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par ${S.game==='csf'?'théorie':'tour'}`:`${fmt(S.lim*1000)} par manche`}
   saveSetup();
 }
@@ -2283,8 +2309,13 @@ let pickI=0;
 function openPick(i){pickI=i;const p=S.players[i];const taken=S.players.filter((_,k)=>k!==i).map(x=>x.c);const own=PAL[S.game]||[];
   const btn=([c,n])=>`<button class="cp${c===p.c?' on':''}${taken.includes(c)?' tk':''}" data-c="${c}" data-n="${esc(n)}"><i style="background:${c}"></i>${n?`<span>${esc(n)}</span>`:''}</button>`;
   $('cOwn').innerHTML=own.map(btn).join('');$('cOwnH').classList.toggle('hidden',!own.length);
+  /* l'espèce compte pour le jeu : pas de couleur libre */
+  const only=!!gameOf(S.game).noOrd;$('cOwnH').textContent=only?'Espèces':'Couleurs du jeu';for(const el of [$('cGenH'),$('cGen'),$('cFree').parentNode])el.classList.toggle('hidden',only);
   $('cGen').innerHTML=COLORS.map(c=>btn([c,''])).join('');$('cFree').value=p.c;$('cName').textContent=p.name;$('cSheet').classList.add('on')}
-$('cSheet').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){const p=S.players[pickI];p.c=b.dataset.c;p.r=b.dataset.n;$('cSheet').classList.remove('on');$('sPlayers').innerHTML='';renderSetup();return}
+$('cSheet').addEventListener('click',e=>{const b=e.target.closest('.cp');if(b){const p=S.players[pickI];
+    /* une seule fois chaque espèce : on échange avec le joueur qui l'avait */
+    if(gameOf(S.game).noOrd){const o=S.players.find(q=>q!==p&&q.r===b.dataset.n);if(o){o.c=p.c;o.r=p.r}}
+    p.c=b.dataset.c;p.r=b.dataset.n;$('cSheet').classList.remove('on');$('sPlayers').innerHTML='';renderSetup();return}
   if(e.target===$('cSheet')||e.target.id==='cClose')$('cSheet').classList.remove('on')});
 $('cFree').oninput=e=>{const p=S.players[pickI];p.c=e.target.value;p.r='';$('sPlayers').innerHTML='';renderSetup()};
 $('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){S.players[i].name=e.target.value;saveSetup()}});
@@ -2292,7 +2323,7 @@ $('bBack1').onclick=openLib;
 /* visuel de boîte : photo importée depuis le téléphone, recadrée au format de la ligne, stockée en local */
 const AW=1000;let crop=null;
 /* visuels de boîte embarqués (photos d'Antoine) ; une photo importée les remplace */
-const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet','csf','void'];
+const BOX=['ark','hege','dune','seti','wland','world','arcsc','root','narak','beast','brass','trick','arcs','andro','sweet','csf','void','sid'];
 const artOf=id=>store.get('art.'+id)||(BOX.includes(id)?'box/'+id+'.jpg':null);
 function artHead(){
   const art=artOf(S.game),g=gameOf(S.game),h=$('sHead');
@@ -2344,6 +2375,8 @@ function newGame(){
   const gd=gameOf(S.game);if(gd.phases){G.phases=gd.phases;G.rounds=gd.rounds;G.round='phases';G.ph=-1}else if(gd.rounds&&S.mode==='bank')G.rounds=gd.rounds;
   if(gd.unit)G.unit=gd.unit;
   if(S.game==='void')G.coop=!!S.coop;
+  if(gd.noOrd)G.noOrd=1;
+  if(S.game==='sid'&&S.tlim)G.tlim=600000;
   if(S.game==='csf'){G.cs=Object.assign({},S.cs,{ml:null,end:null,drop:null});G.gEl=0;G.gl=0;G.players.forEach(p=>p.badge=true)}
   if(gd.eras&&S.mode==='bank'){G.per=gd.eras[G.players.length]||8;G.rounds=2*G.per}
   if(gd.chaps){G.chaps=gd.chaps;G.chap=1}
@@ -2403,6 +2436,7 @@ function goTo(i,{auto=false,bonus=true,manual=false}={}){
   const d=phase();
   if(d&&d.t==='turns'&&!manual&&crossesLead(from,i)){G.lap++;if(G.lap>=lapsOf(d)){startPhase(G.ph+1);return}}
   if(d&&d.t==='seq'){G.seqN++;if(G.seqN>=G.players.filter(x=>!x.out).length){startPhase(G.ph+1);return}}
+  if(d&&d.t==='solo'){startPhase(G.ph+1);return}
   G.active=i;G.turnStart=now;G.turnOff=0;
   vib(auto?[60,40,60]:18);flash();save();draw(true);
 }
@@ -2433,30 +2467,40 @@ const canPass=()=>{if(!G||G.mode==='simul')return false;const d=phase();return d
 
 /* ---------- phases (jeux à phases, ex. World Order, Beast, Trickerion, Wonderland's War) ---------- */
 const phase=()=>G.phases&&G.phases[G.ph];
-function phaseOk(d){const r=G.roundN;if(d.skip&&d.skip.includes(r))return false;if(d.only&&!d.only.includes(r))return false;if(d.maxN&&G.players.length>d.maxN)return false;if(d.need==='agents'&&!csAgents(G.cs))return false;return true}
+function phaseOk(d){const r=G.roundN;if(d.skip&&d.skip.includes(r))return false;if(d.only&&!d.only.includes(r))return false;if(d.maxN&&G.players.length>d.maxN)return false;if(d.need==='agents'&&!csAgents(G.cs))return false;if(d.role&&soloIdx(d)<0)return false;return true}
+/* phase jouée par une seule espèce (Vol des Zeth) */
+const soloIdx=d=>G.players.findIndex(p=>p.r===d.role&&!p.out);
 function startPhase(k){
   if(G.cs&&k>0&&G.cs.ml==null){toast('Touche d\'abord le nom du Médecin Légiste');k=0;if(G.state==='guide')return}
   const now=Date.now();commit(now);closeSeg(now,true);
   for(let guard=0;guard<40;guard++){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;if(G.cs){G.turnStart=now;G.turnOff=0;G.cs.end={camp:'meu',cause:'temps'}}openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
-  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.players.forEach(p=>p.passed=false);
+  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.tlDone=0;G.players.forEach(p=>p.passed=false);
   if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
   if(d.t==='guide'){G.state='guide';G.gEl=0;G.gl=0;G.since=now;G.turnStart=now;G.turnOff=0;if(d.k!=='roles')vib([30,50,30]);save();draw(true);return}
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
   if(d.t==='admin'){G.phAdmin=true;G.pick=!!d.order;G.state='run';G.since=now;setState('admin',`${mLbl()} · ${d.n}`);return}
   if(d.t==='simul'){G.players.forEach(q=>{q.done=!!q.out;q.simAt=undefined});G.simEl=0;G.rep=1;G.state='simul';G.since=now;save();draw(true);return}
-  G.lap=0;G.seqN=0;G.active=G.lead;if(G.players[G.active].out)G.active=Math.max(0,nextIdx(G.active));
+  G.lap=0;G.seqN=0;G.active=d.t==='solo'?soloIdx(d):G.lead;if(G.players[G.active].out)G.active=Math.max(0,nextIdx(G.active));
   G.turnStart=now;G.turnOff=0;G.state='run';G.since=now;tk={};flash();save();draw(true);
 }
 function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.players[i];commit(now);pushHist(now);q.done=!q.done;q.simAt=q.done?G.simEl:undefined;vib(18);
-  if(G.players.every(x=>x.done||x.out)){
+  /* rest : la phase s'arrête quand il ne reste que ce nombre de joueurs (Confluence Sidérale, le Commerce) */
+  if(G.players.filter(x=>!x.done&&!x.out).length<=((phase()||{}).rest||0)){
     /* phase simultanée en plusieurs tours (Beast : tours de draft de l'Aube) */
     const N=repsOf(phase());if(N&&(G.rep||1)<N){closeSeg(now,true);G.rep=(G.rep||1)+1;G.players.forEach(x=>{x.done=!!x.out;x.simAt=undefined});vib([30,50,30]);beep(620,.12);save();draw(true);return}
     startPhase(G.ph+1);return}save();draw(true)}
 /* tours de table d'une phase « turns » : fixes, ou choisis en Préparation (Voidfall) */
 const lapsOf=d=>d.laps||G.evR||5;
 const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
+/* limite de temps optionnelle du Commerce ; tlDone part dans l'historique, donc « Annuler » rouvre la phase sans limite */
+const tlOn=()=>!!G.tlim&&!G.tlDone&&!!(phase()||{}).rest;
+function tradeLimit(){if(G.state!=='simul'||!tlOn())return;const now=Date.now(),left=G.tlim-G.simEl-(now-G.since);
+  const a=alerted['tl'+G.roundN]||(alerted['tl'+G.roundN]={});
+  if(left<60000&&left>58000&&!a.m){a.m=1;beep(660,.12);vib(80)}
+  if(left<10000&&left>8000&&!a.t){a.t=1;beep(880,.15);vib([80,60,80])}
+  if(left>0)return;commit(now);G.tlDone=1;pushHist(now);startPhase(G.ph+1);beep(440,.5);vib([200,80,200])}
 function announce(t,sub){const a=$('ann');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');vib([30,50,30]);beep(620,.18)}
 function resume(){setState(G.back||'run')}
 function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(G.state!=='run')return;
@@ -2697,7 +2741,7 @@ function draw(full){
     const gd=guiding();$('game').classList.toggle('guiding',gd);if(gd)renderGuide();
     $('bSolve').classList.toggle('hidden',!G.cs||!(phase()||{}).sol);
     $('vSolve').classList.toggle('on',G.state==='solve');if(G.state==='solve')renderSolve();
-    $('mOrder').classList.toggle('hidden',!!G.cs);
+    $('mOrder').classList.toggle('hidden',!!G.cs||!!G.noOrd);
     const col=G.mode==='simul'?'#f4f5f8':p.c;
     st.style.setProperty('--c',col);st.style.setProperty('--t',light(col)?'#08090c':'#ffffff');
     $('gWho').textContent=G.mode==='simul'?'Tous les joueurs':p.name;
@@ -2727,7 +2771,7 @@ function draw(full){
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
     if(sim()){const col='#22252e';st.style.setProperty('--c',col);st.style.setProperty('--t','#f4f5f8');$('gWho').textContent=d.n;$('gRole').textContent='';
-      $('gHint').textContent='Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
+      $('gHint').textContent=d.rest?'Fin quand il ne reste qu\'un joueur':'Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
     $('pInfo').textContent=`Partie ${fmt(played(now))} · Admin ${fmt(G.adminMs)}`;
   }
   if(guiding()){$('gdT').textContent=fmt((G.gEl||0)+(G.state==='guide'?now-G.since:0));return}
@@ -2738,7 +2782,7 @@ function draw(full){
   $('gBank').textContent=G.mode==='bank'?`Reste ${fmt(left)}`:G.mode==='turn'?(left<0?`Dépassé de ${fmt(-left)}`:`Reste ${fmt(left)} sur ${fmt(G.lim)}`):`Reste ${fmt(left)}`;
   const ph=phase();
   const L=G.cs?mLbl():G.chaps?`Chapitre ${G.chap}/${G.chaps}`:ph?`${mLbl()} · ${ph.n}`:mLbl();
-  const Rt=G.cs?`Théorie ${csTurn()}/${G.players.length-1}`:G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='turns'?(lapsOf(ph)>1?`Tour ${G.lap+1}/${lapsOf(ph)}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
+  const Rt=G.cs?`Théorie ${csTurn()}/${G.players.length-1}`:G.chaps?`Manche ${G.roundN}`:ph&&ph.t==='solo'?'':ph&&ph.t==='turns'?(lapsOf(ph)>1?`Tour ${G.lap+1}/${lapsOf(ph)}`:''):G.round==='laps'?(G.laps>1?`Tour ${G.lap+1}/${G.laps}`:''):G.mode==='simul'?'':`Tour ${(G.tt||0)+1}`;
   const sh=L+'|'+Rt;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(L)}</span><span>${esc(Rt)}</span>`;$('gSteps').textContent=G.cs?csTheo():''}
   const max=G.mode==='bank'?Math.max(G.bankMs,p.left):G.lim;
   $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/max))*1000;
@@ -2755,7 +2799,7 @@ function drawSim(now,full){
   const live=G.state==='simul'?now-G.since:0,el=G.simEl+live;
   $('gTime').textContent=fmt(el);
   const left=G.players.filter(q=>!q.done&&!q.out).length;
-  $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours`:'Tout le monde a fini';
+  $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours${tlOn()?` · reste ${fmt(Math.max(0,G.tlim-el))}`:''}`:'Tout le monde a fini';
   const N=repsOf(phase()),sh='s'+G.roundN+G.ph+'.'+(G.rep||1);if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>${N?`${esc(phase().rl||'Tour')} ${G.rep||1}/${N}`:'En simultané'}</span>`;$('gSteps').textContent=''}
   $('ring').style.strokeDashoffset=0;const st=$('stage');st.classList.add('simview');st.classList.remove('neg','low','crit');
   for(const b of $('others').querySelectorAll('.op')){const q=G.players[+b.dataset.i];const v=q.left-(q.done||q.out?0:live);const sp=b.querySelector('span');sp.textContent=fmt(v);sp.className=v<0?'neg':''}
@@ -2767,15 +2811,15 @@ function ticktack(t){if(!G.tick||G.mute||t<G.tick||t%G.tick>=5000)return;const s
 const turnEl=now=>now-G.turnStart-(G.turnOff||0)-(G.state!=='run'?now-G.since:0);
 const played=now=>now-G.start-G.pausedMs-(G.state==='pause'?now-G.since:0);
 function renderOthers(){
-  const ni=G.mode==='simul'?-1:nextIdx(G.active);
+  const ni=G.mode==='simul'||G.noOrd?-1:nextIdx(G.active);
   const n=G.players.length,order=[];if(sim()){for(let k=0;k<n;k++)order.push(((G.lead+k)%n+n)%n)}else for(let k=1;k<n;k++)order.push(((G.active+G.dir*k)%n+n)%n);
   $('others').innerHTML=order.map((i,idx)=>{const q=G.players[i];
     if(sim())return `<button class="op${q.done?' ps':''}${q.out?' out':''}" data-i="${i}" style="--pc:${q.c};--pt:${light(q.c)?'#08090c':'#fff'};animation-delay:${idx*24}ms"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b><span>${fmt(q.left)}</span><em>${q.done?'fini ✓':'en cours'}</em></div></button>`;
     const v=G.mode==='bank'?q.left:q.used;
-    const tag=G.cs?`<em>${isMl(q)?'légiste':q.badge?'badge':'sans badge'}</em>`:q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
+    const tag=G.cs?`<em>${isMl(q)?'légiste':q.badge?'badge':'sans badge'}</em>`:q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'&&!G.noOrd?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
     return `<button style="--pc:${q.c};animation-delay:${idx*24}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed||(G.cs&&!isMl(q)&&!q.badge)?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b>${G.cs?'':`<span class="${v<0?'neg':''}">${fmt(v)}</span>`}${tag}</div></button>`}).join('');
-  const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
-  $('others').classList.toggle('sim',sim());$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim());
+  const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:n>6&&G.noOrd?3:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
+  $('others').classList.toggle('sim',sim());$('others').classList.toggle('c3',sim()&&n>6&&!!G.noOrd);$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim());
   $('others').classList.toggle('hidden',G.mode==='simul');
 }
 function alerts(left){
@@ -2789,14 +2833,14 @@ function alerts(left){
     if(G.mode==='bank'&&G.over==='out'){const p=G.players[G.active];p.out=true;if(G.players.filter(x=>!x.out).length<=1){finish();return}
       const i=nextIdx(G.active);if(i<0)endRound(Date.now());else goTo(i,{auto:true,bonus:false})}}
 }
-function loop(){if(screen!=='game')return;draw(false);syncAwake();raf=requestAnimationFrame(loop)}
+function loop(){if(screen!=='game')return;tradeLimit();draw(false);syncAwake();raf=requestAnimationFrame(loop)}
 function startLoop(){show('game');draw(true);if(!raf)raf=requestAnimationFrame(loop);syncAwake()}
 
 /* ---------- inputs ---------- */
 $('stage').tabIndex=0;
 $('stage').addEventListener('pointerdown',e=>{if(e.button>0)return;const r=e.currentTarget.getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];unlockAudio();next()});
 $('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();next()}});
-$('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run')return;const i=+b.dataset.i;if(!alive(i))return;if(G.cs){toast('Chacun parle à son tour, dans le sens horaire');return}goTo(i,{manual:true})});
+$('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run'||(phase()||{}).t==='solo')return;const i=+b.dataset.i;if(!alive(i))return;if(G.cs){toast('Chacun parle à son tour, dans le sens horaire');return}goTo(i,{manual:true})});
 $('bPause').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bPause').onclick=e=>{e.stopPropagation();setState('pause')};
 $('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmediatePropagation()},true);
@@ -2936,6 +2980,11 @@ const SHEETS={
     {k:'shard',l:'Éclats de folie',h:'nombre × −1',m:-1}],
     tie:'Le moins d\'éclats de folie, puis le plus d\'unités sur le plateau.'},
   void:{kind:'simple',l:'Influence',h:'après l\'évaluation du cycle 3',tie:'Le moins de Corruption sur son plateau Maison et ses secteurs contrôlés ; sinon victoire partagée.'},
+  sid:{kind:'sheet',share:1,tie:'pas de départage, la victoire est partagée.',fields:[
+    {k:'vp',l:'Points de victoire',h:'dont le bonus de partage du dernier tour'},
+    {k:'oct',l:'Octogones',h:'½ chacun',m:.5},
+    {k:'big',l:'Grands cubes',h:'½ par lot de 2',f:v=>Math.floor(v/2)/2},
+    {k:'small',l:'Petits cubes et vaisseaux',h:'½ par lot de 3',f:v=>Math.floor(v/3)/2}]},
   csf:{kind:'csf',tie:''},
   world:{kind:'simple',l:'Points de victoire',h:'après le décompte final',tie:'Le plus de premières places de majorité au décompte final, puis le plus de cubes d\'influence sur le plateau.'},
   libre:{kind:'simple',l:'Score',neg:1,low:1,tie:''}
@@ -2950,6 +2999,8 @@ function coopValid(){
   if(goal==null){toast('Saisis l\'Influence du Néant');return}
   if(P.some(p=>scVal('vp',p.id)==null)){toast('Saisis l\'Influence de chaque joueur');return}
   const win=P.every(p=>scVal('vp',p.id)>=goal);end(win,win?null:'influence')}
+/* scores : signe moins typographique et virgule décimale */
+const num=v=>String(v).replace('-','−').replace('.',',');
 const sheetOf=g=>SHEETS[g]||SHEETS.libre;
 const isBeast=p=>/^bête/i.test(p.r||'');
 let scT=0;
@@ -2996,7 +3047,7 @@ function renderScore(){
     const B=P.filter(isBeast),H=P.filter(p=>!isBeast(p));
     h+=side('bete',B.length>1?'Les Bêtes':'La Bête',B,0)+side('chasseurs','Les chasseurs',H,35);
   }else if(sp.kind==='sheet'&&!sc.manual){
-    h+=`<div class="stab" style="grid-template-columns:minmax(98px,1.35fr) repeat(${P.length},minmax(48px,1fr))"><div class="hd"></div>`;
+    h+=`<div class="stab${P.length>5?' wide':''}" style="grid-template-columns:minmax(98px,1.35fr) repeat(${P.length},minmax(${P.length>5?60:48}px,1fr))"><div class="hd"></div>`;
     h+=P.map(p=>`<div class="hd" data-p="${p.id}"><i style="background:${p.c}"></i><b style="display:flex;gap:3px;align-items:center;justify-content:center">${crown}<span style="overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</span></b></div>`).join('');
     sp.fields.forEach((f,r)=>{
       h+=`<div class="lb"><b>${esc(f.l)}</b>${f.h?`<small>${esc(f.h)}</small>`:''}</div>`;
@@ -3026,12 +3077,12 @@ function updTotals(){
   const sp=sheetOf(G.game),t=totals(),P=G.players;
   if(sp.kind==='sheet'){
     for(const f of sp.fields)for(const p of P){const e=document.querySelector(`[data-e="${f.k}.${p.id}"]`);if(!e)continue;const v=scVal(f.k,p.id);const pts=fieldPts(f,p);
-      e.textContent=v!=null&&(f.f||f.div||(f.m&&f.m!==1))?(pts<0?'−'+(-pts):pts):''}
+      e.textContent=v!=null&&(f.f||f.div||(f.m&&f.m!==1))?num(pts):''}
   }
   const has=anyScore();
   const best=G.sc.low?Math.min(...P.map(p=>t[p.id])):Math.max(...P.map(p=>t[p.id]));
   for(const p of P){const lead=G.coop?coopGoal()!=null&&scVal('vp',p.id)!=null&&t[p.id]>=coopGoal():has&&t[p.id]===best;
-    const tt=document.querySelector(`[data-t="${p.id}"]`);if(tt){tt.textContent=has||sp.base?String(t[p.id]).replace('-','−'):'–';tt.classList.toggle('lead',lead)}
+    const tt=document.querySelector(`[data-t="${p.id}"]`);if(tt){tt.textContent=has||sp.base?num(t[p.id]):'–';tt.classList.toggle('lead',lead)}
     const hd=document.querySelector(`.hd[data-p="${p.id}"]`);if(hd)hd.classList.toggle('lead',lead);
     const sr=document.querySelector(`.srow[data-p="${p.id}"]`);if(sr)sr.classList.toggle('lead',lead&&!teamsOn())}
   if(teamsOn()){const ts=teamTotals(t);for(const k of ['A','B']){const el=document.querySelector(`[data-team="${k}"]`);if(!el)continue;el.querySelector('b').textContent=ts[k];el.classList.toggle('lead',has&&ts[k]>ts[k==='A'?'B':'A'])}}
@@ -3070,6 +3121,7 @@ $('bValid').onclick=()=>{
     return closeGame(ids(ts.A>ts.B?'A':'B'),{type:'equipes',teams:Object.fromEntries(team)})}
   const best=sc.low?Math.min(...P.map(p=>t[p.id])):Math.max(...P.map(p=>t[p.id]));const top=P.filter(p=>t[p.id]===best);
   const info={type:'points',low:!!sc.low};
+  if(top.length>1&&sp.share)return closeGame(top.map(p=>p.id),Object.assign(info,{tie:'partagee'}));
   if(top.length>1)return askTie(top.map(p=>[p.id,p.name,[p]]),w=>closeGame(w!=null?[w]:top.map(p=>p.id),Object.assign(info,{tie:w!=null?'departage':'partagee'})));
   closeGame([top[0].id],info);
 };
@@ -3097,7 +3149,7 @@ function closeGame(winners,result){
   celebrate(rec);
 }
 function rankList(el,players,full){const ps=players.slice().sort((a,b)=>a.rank-b.rank||(b.score??0)-(a.score??0));
-  el.innerHTML=ps.map((p,i)=>`<li class="${p.winner?'w':''}" data-r="${p.rank}" style="animation-delay:${(full?0:300)+i*40}ms"><small>${p.rank}</small><i style="background:${p.color}"></i><b>${esc(p.name)}</b><span>${p.score!=null?String(p.score).replace('-','−'):p.winner?'🏆':''}</span></li>`).join('');
+  el.innerHTML=ps.map((p,i)=>`<li class="${p.winner?'w':''}" data-r="${p.rank}" style="animation-delay:${(full?0:300)+i*40}ms"><small>${p.rank}</small><i style="background:${p.color}"></i><b>${esc(p.name)}</b><span>${p.score!=null?num(p.score):p.winner?'🏆':''}</span></li>`).join('');
   el.classList.toggle('hidden',!ps.length)}
 function celebrate(rec){
   const W=rec.players.filter(p=>p.winner),r=rec.result,w=$('win');
@@ -3109,7 +3161,7 @@ function celebrate(rec){
   w.querySelector('.crown').style.display=lost?'none':'';
   const nm=lost?['Le Néant l\'emporte']:r.camp==='enq'?['Les Enquêteurs']:W.map(p=>p.name);$('wName').textContent=nm.length>1?nm.slice(0,-1).join(', ')+' et '+nm[nm.length-1]:nm[0]||'';
   $('wName').style.fontSize=W.length>2?'32px':W.length>1?'38px':'';
-  const sc=W[0]&&W[0].score;$('wScore').textContent=r.type==='coop'?(r.cause==='catastrophe'?'4e Catastrophe':`${r.goal} d'Influence à atteindre`):r.type==='equipes'?`${W.reduce((a,p)=>a+(p.score||0),0)} points`:sc!=null?`${String(sc).replace('-','−')} point${Math.abs(sc)>1?'s':''}`:'';
+  const sc=W[0]&&W[0].score;$('wScore').textContent=r.type==='coop'?(r.cause==='catastrophe'?'4e Catastrophe':`${r.goal} d'Influence à atteindre`):r.type==='equipes'?`${W.reduce((a,p)=>a+(p.score||0),0)} points`:sc!=null?`${num(sc)} point${Math.abs(sc)>1?'s':''}`:'';
   rankList($('wRank'),r.camp==='meu'?[]:r.cause==='catastrophe'?[]:rec.players.filter(p=>!p.winner),false);
   w.classList.remove('on');void w.offsetWidth;w.classList.add('on');
   if(lost){vib([200,80,200]);return}
