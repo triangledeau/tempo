@@ -1785,7 +1785,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       </div>
 
       <div class="card hidden" id="tradeBox">
-        <h2>Limite de la phase Commerce</h2>
+        <h2>Limite de la phase Négoce</h2>
         <div class="seg" id="sTrade"></div>
         <p class="note" id="sTradeNote"></p>
       </div>
@@ -2059,12 +2059,12 @@ const GAMES=[
   /* Voidfall : le nombre de tours de Focus est imprimé sur la carte Événement galactique du cycle (rnd = valeurs existantes, par cycle) */
   {id:'void',mono:'Vo',name:'Voidfall',bank:45,inc:10,n:3,nmax:4,round:'phases',rounds:3,unit:'Cycle',draw:'all',first:'choose',adm:1,why:'Fin du cycle',
    phases:[{n:'Préparation',t:'admin',order:1,rnd:{1:[3,4,5],2:[4,5,6],3:[5,6]}},{n:'Focus',t:'turns'},{n:'Évaluation',t:'simul'}],bg:'#1b0a24',a:'#e0559f',f:"'Space Grotesk',sans-serif",rule:'3 cycles. L\'événement galactique fixe le nombre de tours de chaque cycle.'},
-  /* Confluence Sidérale : tout est simultané, sans premier joueur. Le Commerce s'arrête quand il ne reste qu'un joueur (rest).
+  /* Confluence Sidérale : tout est simultané, sans premier joueur. Le Négoce s'arrête quand il ne reste qu'un joueur (rest).
      Au tour 6, l'étape de Confluence est remplacée par le décompte, mais les Zeth volent quand même, juste après l'Économie. */
   {id:'sid',mono:'Co',name:'Confluence Sidérale',ns:[4,5,6,7,8,9],bank:75,inc:0,n:5,nmax:9,round:'phases',rounds:6,unit:'Tour',draw:0,first:'fixed',adm:0,noOrd:1,
-   phases:[{n:'Commerce',t:'simul',rest:1},{n:'Économie',t:'simul'},
-    {n:'Partage des technologies',t:'admin',skip:[6]},{n:'Mises secrètes',t:'simul',skip:[6]},{n:'Enchères colonies',t:'admin',skip:[6]},{n:'Enchères recherche',t:'admin',skip:[6]},
-    {n:'Vol des Zeth',t:'solo',role:'Zeth'}],bg:'#0b1230',a:'#e2b23c',f:"'Space Grotesk',sans-serif",rule:'6 tours simultanés : Commerce, Économie, Confluence. Le dernier s\'arrête après l\'Économie.'},
+   phases:[{n:'Négoce',t:'simul',rest:1},{n:'Économie',t:'simul'},
+    {n:'Confluence · Partage',t:'admin',skip:[6]},{n:'Confluence · Mises',t:'simul',skip:[6]},{n:'Confluence · Colonies',t:'admin',skip:[6]},{n:'Confluence · Recherche',t:'admin',skip:[6]},
+    {n:'Vol des Zeth',t:'solo',role:'Zeth'}],bg:'#0b1230',a:'#e2b23c',f:"'Space Grotesk',sans-serif",rule:'6 tours simultanés : Négoce, Économie, Confluence. Le dernier s\'arrête après l\'Économie.'},
   {id:'csf',mono:'CS',name:'CS Files',ns:[4,5,6,7,8,9,10,11,12,13,14],n:8,nmax:14,modes:['turn'],lim:30,bank:15,inc:0,round:'phases',rounds:3,first:'fixed',adm:0,
    phases:[
     {k:'roles',n:'Distribution des rôles',t:'guide',only:[1],adm:1,lb:'Préparation 1/3'},
@@ -2236,7 +2236,7 @@ function renderSetup(){
   const noOrd=!!gameOf(S.game).noOrd;$('tradeBox').classList.toggle('hidden',S.game!=='sid');
   if(noOrd){S.inc=0;$('sPlH').textContent='Joueurs et espèces';$('phH').textContent='Déroulé d\'un tour';$('tkH').textContent='Tic-tac pendant les phases';
     seg($('sTrade'),[['0','Aucune'],['1','10 min']],S.tlim?1:0,v=>S.tlim=+v);
-    $('sTradeNote').textContent=S.tlim?'Règle optionnelle du livret : à 10 min, on passe à l\'Économie.':'Le Commerce s\'arrête quand il ne reste plus qu\'un joueur à négocier.'}
+    $('sTradeNote').textContent=S.tlim?'Règle optionnelle du livret : à 10 min, on passe à l\'Économie.':'Le Négoce s\'arrête quand il ne reste plus qu\'un joueur à négocier.'}
   else $('tkH').textContent='Tic-tac pendant le tour';
   $('overBox').classList.toggle('hidden',!free||S.mode!=='bank');
   if($('sPlayers').children.length!==S.n||!$('sPlayers').contains(document.activeElement))
@@ -2486,7 +2486,7 @@ function startPhase(k){
   G.turnStart=now;G.turnOff=0;G.state='run';G.since=now;tk={};flash();save();draw(true);
 }
 function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.players[i];commit(now);pushHist(now);q.done=!q.done;q.simAt=q.done?G.simEl:undefined;vib(18);
-  /* rest : la phase s'arrête quand il ne reste que ce nombre de joueurs (Confluence Sidérale, le Commerce) */
+  /* rest : la phase s'arrête quand il ne reste que ce nombre de joueurs (Confluence Sidérale, le Négoce) */
   if(G.players.filter(x=>!x.done&&!x.out).length<=((phase()||{}).rest||0)){
     /* phase simultanée en plusieurs tours (Beast : tours de draft de l'Aube) */
     const N=repsOf(phase());if(N&&(G.rep||1)<N){closeSeg(now,true);G.rep=(G.rep||1)+1;G.players.forEach(x=>{x.done=!!x.out;x.simAt=undefined});vib([30,50,30]);beep(620,.12);save();draw(true);return}
@@ -2494,7 +2494,7 @@ function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.p
 /* tours de table d'une phase « turns » : fixes, ou choisis en Préparation (Voidfall) */
 const lapsOf=d=>d.laps||G.evR||5;
 const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
-/* limite de temps optionnelle du Commerce ; tlDone part dans l'historique, donc « Annuler » rouvre la phase sans limite */
+/* limite de temps optionnelle du Négoce ; tlDone part dans l'historique, donc « Annuler » rouvre la phase sans limite */
 const tlOn=()=>!!G.tlim&&!G.tlDone&&!!(phase()||{}).rest;
 function tradeLimit(){if(G.state!=='simul'||!tlOn())return;const now=Date.now(),left=G.tlim-G.simEl-(now-G.since);
   const a=alerted['tl'+G.roundN]||(alerted['tl'+G.roundN]={});
