@@ -1785,8 +1785,9 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       </div>
 
       <div class="card hidden" id="tradeBox">
-        <h2>Limite de la phase Négoce</h2>
-        <div class="seg" id="sTrade"></div>
+        <h2>Timer de la phase Négoce</h2>
+        <div class="big"><b id="sTradeV"></b><span>min</span></div>
+        <input type="range" id="sTrade" min="5" max="15" step="1" aria-label="Durée du Négoce">
         <p class="note" id="sTradeNote"></p>
       </div>
 
@@ -2059,10 +2060,10 @@ const GAMES=[
   /* Voidfall : le nombre de tours de Focus est imprimé sur la carte Événement galactique du cycle (rnd = valeurs existantes, par cycle) */
   {id:'void',mono:'Vo',name:'Voidfall',bank:45,inc:10,n:3,nmax:4,round:'phases',rounds:3,unit:'Cycle',draw:'all',first:'choose',adm:1,why:'Fin du cycle',
    phases:[{n:'Préparation',t:'admin',order:1,rnd:{1:[3,4,5],2:[4,5,6],3:[5,6]}},{n:'Focus',t:'turns'},{n:'Évaluation',t:'simul'}],bg:'#1b0a24',a:'#e0559f',f:"'Space Grotesk',sans-serif",rule:'3 cycles. L\'événement galactique fixe le nombre de tours de chaque cycle.'},
-  /* Confluence Sidérale : tout est simultané, sans premier joueur. Le Négoce s'arrête quand il ne reste qu'un joueur (rest).
+  /* Confluence Sidérale : tout est simultané, sans premier joueur. Le Négoce a un timer commun (common), sans chrono par joueur.
      Au tour 6, l'étape de Confluence est remplacée par le décompte, mais les Zeth volent quand même, juste après l'Économie. */
-  {id:'sid',mono:'Co',name:'Confluence Sidérale',ns:[4,5,6,7,8,9],bank:75,inc:0,n:5,nmax:9,round:'phases',rounds:6,unit:'Tour',draw:0,first:'fixed',adm:0,noOrd:1,
-   phases:[{n:'Négoce',t:'simul',rest:1},{n:'Économie',t:'simul'},
+  {id:'sid',mono:'Co',name:'Confluence Sidérale',ns:[4,5,6,7,8,9],bank:20,inc:0,n:5,nmax:9,round:'phases',rounds:6,unit:'Tour',draw:0,first:'fixed',adm:0,noOrd:1,
+   phases:[{n:'Négoce',t:'simul',common:1},{n:'Économie',t:'simul'},
     {n:'Confluence · Partage',t:'admin',skip:[6]},{n:'Confluence · Mises',t:'simul',skip:[6]},{n:'Confluence · Colonies',t:'admin',skip:[6]},{n:'Confluence · Recherche',t:'admin',skip:[6]},
     {n:'Vol des Zeth',t:'solo',role:'Zeth'}],bg:'#0b1230',a:'#e2b23c',f:"'Space Grotesk',sans-serif",rule:'6 tours simultanés : Négoce, Économie, Confluence. Le dernier s\'arrête après l\'Économie.'},
   {id:'csf',mono:'CS',name:'CS Files',ns:[4,5,6,7,8,9,10,11,12,13,14],n:8,nmax:14,modes:['turn'],lim:30,bank:15,inc:0,round:'phases',rounds:3,first:'fixed',adm:0,
@@ -2102,15 +2103,15 @@ const PAL={
 };
 /* estimation : T = tours par joueur, R = manches, A = min d'admin par manche, U = part de la banque réellement consommée */
 const EST={narak:{T:30,R:5,A:2},dune:{T:30,R:10,A:3},root:{T:10,R:0,A:0},brass:{T:18,R:18,A:1},beast:{T:12,R:0,A:0},seti:{T:30,R:5,A:2},ark:{T:40,R:0,A:0},
-  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},void:{T:15,R:3,A:10},sid:{T:0,R:5,A:6},libre:{T:20,R:0,A:0}};
+  hege:{T:25,R:5,A:6},trick:{T:25,R:5,A:3},arcs:{T:15,R:3,A:2},arcsc:{T:20,R:3,A:3},andro:{T:20,R:0,A:0},sweet:{T:15,R:5,A:1},wland:{T:15,R:3,A:5},world:{T:24,R:6,A:5},void:{T:15,R:3,A:10},sid:{T:0,R:5,A:6,N:6},libre:{T:20,R:0,A:0}};
 function estimate(s){
   /* CS Files : préparation et crime (6 min), un rapport par manche (7 min en tout), puis une théorie par joueur et par manche */
   if(s.game==='csf')return {est:(13*60+3*(s.n-1)*s.lim*.85)*1000,max:null};
   let e=EST[s.game]||EST.libre;const U=.85,gd=gameOf(s.game);if(gd.eras){const r=2*(gd.eras[s.n]||8);e=Object.assign({},e,{T:r,R:r})}
   if(s.mode!=='bank'){const per=s.mode==='turn'?s.lim*.7:s.lim;const play=s.mode==='turn'?s.n*e.T*per:e.T*per;const adm=e.R*e.A*60;return {est:(play+adm)*1000,max:null}}
   const cap=s.bank*60+s.inc*e.T, adm=e.R*e.A*60;
-  /* Confluence Sidérale : toutes les banques tournent en même temps */
-  if(gd.noOrd)return {est:(cap*U+adm)*1000,max:(cap+adm)*1000,cap,adm,T:0,all:1};
+  /* Confluence Sidérale : un timer commun par Négoce, puis toutes les banques en même temps */
+  if(gd.noOrd){const tr=e.N*(s.trade||10)*60;return {est:((cap+tr)*U+adm)*1000,max:(cap+tr+adm)*1000,cap,adm,tr,T:0,all:1}}
   return {est:(s.n*cap*U+adm)*1000,max:(s.n*cap+adm)*1000,cap,adm,T:e.T}}
 const palOf=id=>(PAL[id]||[]).concat(COLORS.map(c=>[c,'']));
 const NAMES=['Antoine','Joueur 2','Joueur 3','Joueur 4','Joueur 5','Joueur 6','Joueur 7','Joueur 8','Joueur 9'];
@@ -2219,6 +2220,8 @@ function openSetup(g){
   if(g.id!=='libre'){Object.assign(S,{mode:'bank',round:g.round,laps:g.laps||1,first:g.first,adm:g.adm,why:g.why||'Fin de manche',over:'neg'})}
   if(!S.ns.includes(S.n))S.n=S.ns.filter(n=>n<=S.n).pop()||S.ns[0];
   if(g.id==='csf'&&!S.cs)csSuggest();
+  /* un timer commun remplace les chronos du Négoce : la banque enregistrée avant ce changement le comptait encore */
+  if(g.id==='sid'&&!S.trade){S.trade=10;S.bank=g.bank;delete S.tlim}
   theme(g);fixPlayers();$('sGame').textContent=g.name;$('sRule').textContent=g.rule;
   renderSetup();artHead();show('setup');$('setup').querySelector('.scroll').scrollTop=0;
 }
@@ -2235,8 +2238,8 @@ function renderSetup(){
     $('sCoopNote').textContent=S.coop?'Le groupe gagne si chaque joueur atteint l\'Influence du Néant.':'Le joueur qui a le plus d\'Influence gagne.'}
   const noOrd=!!gameOf(S.game).noOrd;$('tradeBox').classList.toggle('hidden',S.game!=='sid');
   if(noOrd){S.inc=0;$('sPlH').textContent='Joueurs et espèces';$('phH').textContent='Déroulé d\'un tour';$('tkH').textContent='Tic-tac pendant les phases';
-    seg($('sTrade'),[['0','Aucune'],['1','10 min']],S.tlim?1:0,v=>S.tlim=+v);
-    $('sTradeNote').textContent=S.tlim?'Règle optionnelle du livret : à 10 min, on passe à l\'Économie.':'Le Négoce s\'arrête quand il ne reste plus qu\'un joueur à négocier.'}
+    $('sTrade').value=S.trade;$('sTradeV').textContent=S.trade;$('sTrade').style.setProperty('--p',(S.trade-5)*10+'%');
+    $('sTradeNote').textContent='Un seul timer pour toute la table. Les banques ne tournent pas pendant le Négoce.'}
   else $('tkH').textContent='Tic-tac pendant le tour';
   $('overBox').classList.toggle('hidden',!free||S.mode!=='bank');
   if($('sPlayers').children.length!==S.n||!$('sPlayers').contains(document.activeElement))
@@ -2274,20 +2277,21 @@ function renderSetup(){
   const fT=S.first==='rotate'?'Le premier joueur tourne à chaque manche.':S.first==='choose'?'L\'ordre du tour est refait à chaque manche.':S.first==='firstpass'?'Le premier à passer commence la manche suivante.':S.first==='init'?`L'initiative se choisit à chaque manche. Fin de chapitre depuis l'écran Initiative ou le menu, ${g0.chaps} chapitres au plus.`:g0.order==='hege'?'Ordre du tour imposé par les classes.':'';
   $('ruleNote').textContent=nR+(S.round==='pass'?`La manche se termine quand tout le monde a passé (bouton « Passer »)${S.adm?`, puis temps admin « ${S.why} »`:''}. `:
     S.round==='laps'?`La manche se termine après ${S.laps>1?S.laps+' tours':'un tour'} de table${S.adm?`, puis temps admin « ${S.why} »`:''}. `:'Les tours s\'enchaînent sans manche. Le temps admin reste disponible à tout moment. ')+fT}
-  if(gp)$('sPh').innerHTML=gp.filter(d=>(d.need!=='agents'||csAgents(S.cs))&&(!d.role||S.players.some(p=>p.r===d.role))).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?(d.rest?'simultané, jusqu\'à ce qu\'il ne reste qu\'un joueur':'simultané'):d.t==='solo'?'les '+d.role+' seuls':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+(d.laps?d.laps+' tour'+(d.laps>1?'s':''):'nombre de tours selon l\'événement galactique')}${d.skip?` (sauf ${(gameOf(S.game).unit||'manche').toLowerCase()} ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
+  if(gp)$('sPh').innerHTML=gp.filter(d=>(d.need!=='agents'||csAgents(S.cs))&&(!d.role||S.players.some(p=>p.r===d.role))).map(d=>`<li><b style="color:var(--ink)">${esc(d.n)}</b> · ${d.t==='guide'?(d.k==='rapport'?'discussion libre':'étape guidée'):d.k==='theo'?'chacun son tour':d.t==='simul'?(d.common?'timer commun, '+S.trade+' min':'simultané'):d.t==='solo'?'les '+d.role+' seuls':d.t==='admin'?'temps admin':d.t==='seq'?'chacun son tour':d.t==='first'?'on choisit qui commence':d.t==='pass'?'chacun joue jusqu\'à passer':d.t==='passx'?'jusqu\'à ce que tous passent à la suite':'tour par tour, '+(d.laps?d.laps+' tour'+(d.laps>1?'s':''):'nombre de tours selon l\'événement galactique')}${d.skip?` (sauf ${(gameOf(S.game).unit||'manche').toLowerCase()} ${d.skip.join(', ')})`:''}${d.lb?' (avant la manche 1)':d.only?` (manche${d.only.length>1?'s':''} ${d.only.join(' et ')})`:''}${d.maxN?' (2-3 joueurs)':''}</li>`).join('');
   if(S.tick==null)S.tick=60;
   seg($('sTick'),[['0','Non'],['30','30 s'],['60','1 min'],['120','2 min'],['180','3 min']],S.tick,v=>S.tick=+v);
   $('sTickNote').textContent=S.tick?`Tic-tac de 5 s toutes les ${S.tick<60?S.tick+' s':S.tick/60+' min'} de ${noOrd?'phase':'tour'}. Il se coupe aussi depuis le menu en partie.`:'Pas de tic-tac.';
   const E=estimate(S);
   $('sMaxL').textContent=bank?'Durée maximale':'Durée estimée';
   $('sMax').textContent=bank?human(E.max):'≈ '+human(E.est);
-  if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=E.all?`${human(E.cap*1000)} de banque,<br>tous en même temps<br>+ admin ≈ ${human(E.adm*1000)}`:`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
+  if(bank){$('sMax2').textContent=`estimée ≈ ${human(E.est)}`;$('sMaxNote').innerHTML=E.all?`6 Négoces : ${human(E.tr*1000)}<br>+ banque ${human(E.cap*1000)}<br>+ admin ≈ ${human(E.adm*1000)}`:`${S.n} joueurs × ${human(E.cap*1000)}<br>${S.inc?`dont bonus ${S.inc} s × ${E.T} tours<br>`:''}${E.adm?`+ admin ≈ ${human(E.adm*1000)}`:''}`}
   else{$('sMax2').textContent='';$('sMaxNote').textContent=S.mode==='turn'?`${fmt(S.lim*1000)} max par ${S.game==='csf'?'théorie':'tour'}`:`${fmt(S.lim*1000)} par manche`}
   saveSetup();
 }
 /* dernier réglage de chaque jeu, enregistré à chaque modification */
 function saveSetup(){if(S)store.set('setup.'+S.game,S)}
 $('sBank').oninput=e=>{const v=+e.target.value;if(S.mode==='bank')S.bank=v;else S.lim=v;renderSetup()};
+$('sTrade').oninput=e=>{S.trade=+e.target.value;renderSetup()};
 $('sIncOn').onclick=()=>{if(S.inc>0){S.incLast=S.inc;S.inc=0}else{S.inc=S.incLast||gameOf(S.game).inc||10}vib(12);renderSetup()};
 const moveArr=(a,f,t)=>a.splice(t,0,a.splice(f,1)[0]);
 /* glisser-déposer vertical sur une liste ; onDrop(depuis, vers) */
@@ -2376,7 +2380,7 @@ function newGame(){
   if(gd.unit)G.unit=gd.unit;
   if(S.game==='void')G.coop=!!S.coop;
   if(gd.noOrd)G.noOrd=1;
-  if(S.game==='sid'&&S.tlim)G.tlim=600000;
+  if(S.game==='sid')G.trade=(S.trade||10)*60000;
   if(S.game==='csf'){G.cs=Object.assign({},S.cs,{ml:null,end:null,drop:null});G.gEl=0;G.gl=0;G.players.forEach(p=>p.badge=true)}
   if(gd.eras&&S.mode==='bank'){G.per=gd.eras[G.players.length]||8;G.rounds=2*G.per}
   if(gd.chaps){G.chaps=gd.chaps;G.chap=1}
@@ -2388,7 +2392,7 @@ function newGame(){
   /* Voidfall : tout l'ordre du tour est tiré au sort au cycle 1, pas seulement le premier joueur */
   if(gd.draw==='all'){const P=G.players;for(let i=P.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[P[i],P[j]]=[P[j],P[i]]}first=0}
   else if(gd.ask&&G.players.length>1){G.state='init';G.askStart=1}else if((gd.draw??!G.phases)&&G.players.length>1){first=Math.floor(Math.random()*G.players.length);G.active=G.lead=first}
-  alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases)startPhase(0);if(first>=0&&G.phases)draw(true);
+  alerted={};save();theme(gameOf(G.game));startLoop();unlockAudio();if(G.phases){G.since=Date.now();startPhase(0)}if(first>=0&&G.phases)draw(true);
   if(first>=0)announce(`${G.players[first].name} commence`,gd.draw==='all'?'Ordre du tour tiré au sort':'Premier joueur tiré au sort');
 }
 const save=()=>store.set('game',G);
@@ -2396,7 +2400,7 @@ const save=()=>store.set('game',G);
 function commit(now){
   const el=now-G.since;G.since=now;
   if(G.state==='run'){const p=G.players[G.active];if(G.mode==='bank')p.left-=el;p.used+=el}
-  else if(G.state==='simul'){G.turnOff+=el;G.simEl+=el;G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=el;q.used+=el}})}
+  else if(G.state==='simul'){G.turnOff+=el;G.simEl+=el;if(!common())G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=el;q.used+=el}})}
   else{G.turnOff+=el;if(G.state==='guide'){G.gEl=(G.gEl||0)+el;if(phase().adm)G.adminMs+=el}else if(G.state==='admin'){G.adminMs+=el;G.adminSeg+=el}else if(G.state==='pause')G.pausedMs+=el}
 }
 function curLeft(now){const p=G.players[G.active];if(G.mode==='bank')return p.left-(G.state==='run'?now-G.since:0);
@@ -2421,7 +2425,7 @@ function turnEntry(p,now){const e={k:'tour',j:pid(p),t:G.turnStart-G.start,d:Mat
 function closeSeg(now,simul){
   if(G.state==='admin'&&G.adminSeg>0){lg({k:'admin',t:now-G.start-G.adminSeg,d:G.adminSeg,m:G.roundN,why:G.why2||''});G.adminSeg=0}
   else if(simul&&G.state==='guide'){if(G.gEl>0)lg({k:'phase',t:now-G.start-G.gEl,d:G.gEl,m:G.roundN,ph:phase().n});G.gEl=0}
-  else if(simul&&G.state==='simul'&&G.simEl>0){const d=phase();lg({k:'simul',t:now-G.start-G.simEl,d:G.simEl,m:G.roundN,ph:d?d.n:'',fini:Object.fromEntries(G.players.map(q=>[pid(q),q.out?0:q.simAt??G.simEl]))});G.simEl=0}}
+  else if(simul&&G.state==='simul'&&G.simEl>0){const d=phase();if(common())lg({k:'phase',t:now-G.start-G.simEl,d:G.simEl,m:G.roundN,ph:d.n});else lg({k:'simul',t:now-G.start-G.simEl,d:G.simEl,m:G.roundN,ph:d?d.n:'',fini:Object.fromEntries(G.players.map(q=>[pid(q),q.out?0:q.simAt??G.simEl]))});G.simEl=0}}
 function endTurn(p,bonus){if(G.state==='run')lg(turnEntry(p,Date.now()));p.turns++;if(bonus&&G.mode==='bank'&&!p.out)p.left+=G.inc}
 // did moving from `from` to `to` cross the round leader?
 function crossesLead(from,to){const n=G.players.length;let i=from;for(let k=0;k<n;k++){i=((i+G.dir)%n+n)%n;if(i===G.lead)return true;if(i===to)return false}return false}
@@ -2476,7 +2480,7 @@ function startPhase(k){
   for(let guard=0;guard<40;guard++){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;if(G.cs){G.turnStart=now;G.turnOff=0;G.cs.end={camp:'meu',cause:'temps'}}openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
-  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.tlDone=0;G.players.forEach(p=>p.passed=false);
+  G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.trDone=0;G.players.forEach(p=>p.passed=false);
   if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
   if(d.t==='guide'){G.state='guide';G.gEl=0;G.gl=0;G.since=now;G.turnStart=now;G.turnOff=0;if(d.k!=='roles')vib([30,50,30]);save();draw(true);return}
   announce(d.n,mLbl()+(d.t==='simul'?' · en simultané':d.t==='admin'?' · temps admin':''));
@@ -2485,22 +2489,24 @@ function startPhase(k){
   G.lap=0;G.seqN=0;G.active=d.t==='solo'?soloIdx(d):G.lead;if(G.players[G.active].out)G.active=Math.max(0,nextIdx(G.active));
   G.turnStart=now;G.turnOff=0;G.state='run';G.since=now;tk={};flash();save();draw(true);
 }
-function simDone(i){const now=Date.now();if(G.state!=='simul')return;const q=G.players[i];commit(now);pushHist(now);q.done=!q.done;q.simAt=q.done?G.simEl:undefined;vib(18);
-  /* rest : la phase s'arrête quand il ne reste que ce nombre de joueurs (Confluence Sidérale, le Négoce) */
-  if(G.players.filter(x=>!x.done&&!x.out).length<=((phase()||{}).rest||0)){
+function simDone(i){const now=Date.now();if(G.state!=='simul'||common())return;const q=G.players[i];commit(now);pushHist(now);q.done=!q.done;q.simAt=q.done?G.simEl:undefined;vib(18);
+  if(G.players.every(x=>x.done||x.out)){
     /* phase simultanée en plusieurs tours (Beast : tours de draft de l'Aube) */
     const N=repsOf(phase());if(N&&(G.rep||1)<N){closeSeg(now,true);G.rep=(G.rep||1)+1;G.players.forEach(x=>{x.done=!!x.out;x.simAt=undefined});vib([30,50,30]);beep(620,.12);save();draw(true);return}
     startPhase(G.ph+1);return}save();draw(true)}
 /* tours de table d'une phase « turns » : fixes, ou choisis en Préparation (Voidfall) */
 const lapsOf=d=>d.laps||G.evR||5;
 const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
-/* limite de temps optionnelle du Négoce ; tlDone part dans l'historique, donc « Annuler » rouvre la phase sans limite */
-const tlOn=()=>!!G.tlim&&!G.tlDone&&!!(phase()||{}).rest;
-function tradeLimit(){if(G.state!=='simul'||!tlOn())return;const now=Date.now(),left=G.tlim-G.simEl-(now-G.since);
-  const a=alerted['tl'+G.roundN]||(alerted['tl'+G.roundN]={});
+/* phase à timer commun (Négoce) : aucune banque ne tourne. À zéro on passe à la suite ;
+   trDone part dans l'historique, donc « Annuler » rouvre la phase, qui continue alors en dépassement */
+const common=()=>!!G.trade&&!!(phase()||{}).common;
+const tradeLeft=now=>G.trade-G.simEl-(G.state==='simul'?now-G.since:0);
+function endTrade(){if(G.state!=='simul'||!common())return;const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}
+function tradeTimer(){if(G.state!=='simul'||!common()||G.trDone)return;const left=tradeLeft(Date.now());
+  const a=alerted['tr'+G.roundN]||(alerted['tr'+G.roundN]={});
   if(left<60000&&left>58000&&!a.m){a.m=1;beep(660,.12);vib(80)}
   if(left<10000&&left>8000&&!a.t){a.t=1;beep(880,.15);vib([80,60,80])}
-  if(left>0)return;commit(now);G.tlDone=1;pushHist(now);startPhase(G.ph+1);beep(440,.5);vib([200,80,200])}
+  if(left>0)return;G.trDone=1;endTrade();beep(440,.5);vib([200,80,200])}
 function announce(t,sub){const a=$('ann');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');vib([30,50,30]);beep(620,.18)}
 function resume(){setState(G.back||'run')}
 function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(G.state!=='run')return;
@@ -2533,7 +2539,7 @@ function undo(){
   if(G.state==='admin'){G.adminSeg=0}else G.pick=false;
   if(G.state==='run'){const p=G.players[G.active];if(G.mode==='bank')p.left-=charged;p.used+=charged}
   if(G.state==='guide')G.gEl+=charged;
-  if(G.state==='simul'){G.simEl+=charged;G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=charged;q.used+=charged}})}
+  if(G.state==='simul'){G.simEl+=charged;if(!common())G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=charged;q.used+=charged}})}
   alerted={};vib([10,30,10]);toast('Action annulée');save();draw(true);
 }
 function setState(s,why){const now=Date.now();if(s===G.state&&s!=='admin')return;commit(now);closeSeg(now);
@@ -2771,7 +2777,8 @@ function draw(full){
     const d=phase();$('aSteps').innerHTML='';
     $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
     if(sim()){const col='#22252e';st.style.setProperty('--c',col);st.style.setProperty('--t','#f4f5f8');$('gWho').textContent=d.n;$('gRole').textContent='';
-      $('gHint').textContent=d.rest?'Fin quand il ne reste qu\'un joueur':'Chacun touche sa tuile quand il a fini';$('bPass').classList.add('hidden')}
+      $('gHint').textContent=common()?'':'Chacun touche sa tuile quand il a fini';$('bPass').classList.toggle('hidden',!common())}
+    $('bPass').lastChild.textContent=sim()&&common()?'Terminer':'Passer';
     $('pInfo').textContent=`Partie ${fmt(played(now))} · Admin ${fmt(G.adminMs)}`;
   }
   if(guiding()){$('gdT').textContent=fmt((G.gEl||0)+(G.state==='guide'?now-G.since:0));return}
@@ -2795,11 +2802,20 @@ function draw(full){
   if(run){alerts(left);ticktack(tEl)}
 }
 const sim=()=>G.state==='simul'||(G.state!=='run'&&G.back==='simul'&&G.state==='pause');
+function drawTrade(now){
+  const left=tradeLeft(now),st=$('stage'),run=G.state==='simul';st.classList.remove('simview');
+  $('gTime').textContent=fmt(left>0?Math.ceil(left/1000)*1000:left);$('gBank').textContent=left<0?'Temps dépassé':`sur ${fmt(G.trade)}`;
+  const sh='t'+G.roundN;if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>Timer commun</span>`;$('gSteps').textContent=''}
+  $('ring').style.strokeDashoffset=1000-Math.max(0,Math.min(1,left/G.trade))*1000;
+  st.classList.toggle('neg',left<0);st.classList.toggle('low',run&&left<60000&&left>=10000);st.classList.toggle('crit',run&&left<10000&&left>=0);
+  $('gClock').textContent=`${fmt(played(now))} de partie`;$('gAdm').textContent=`admin ${fmt(G.adminMs)}`;
+}
 function drawSim(now,full){
+  if(common()){drawTrade(now);return}
   const live=G.state==='simul'?now-G.since:0,el=G.simEl+live;
   $('gTime').textContent=fmt(el);
   const left=G.players.filter(q=>!q.done&&!q.out).length;
-  $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours${tlOn()?` · reste ${fmt(Math.max(0,G.tlim-el))}`:''}`:'Tout le monde a fini';
+  $('gBank').textContent=left?`${left} joueur${left>1?'s':''} en cours`:'Tout le monde a fini';
   const N=repsOf(phase()),sh='s'+G.roundN+G.ph+'.'+(G.rep||1);if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(mLbl())}</span><span>${N?`${esc(phase().rl||'Tour')} ${G.rep||1}/${N}`:'En simultané'}</span>`;$('gSteps').textContent=''}
   $('ring').style.strokeDashoffset=0;const st=$('stage');st.classList.add('simview');st.classList.remove('neg','low','crit');
   for(const b of $('others').querySelectorAll('.op')){const q=G.players[+b.dataset.i];const v=q.left-(q.done||q.out?0:live);const sp=b.querySelector('span');sp.textContent=fmt(v);sp.className=v<0?'neg':''}
@@ -2819,8 +2835,8 @@ function renderOthers(){
     const tag=G.cs?`<em>${isMl(q)?'légiste':q.badge?'badge':'sans badge'}</em>`:q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'&&!G.noOrd?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
     return `<button style="--pc:${q.c};animation-delay:${idx*24}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed||(G.cs&&!isMl(q)&&!q.badge)?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b>${G.cs?'':`<span class="${v<0?'neg':''}">${fmt(v)}</span>`}${tag}</div></button>`}).join('');
   const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:n>6&&G.noOrd?3:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
-  $('others').classList.toggle('sim',sim());$('others').classList.toggle('c3',sim()&&n>6&&!!G.noOrd);$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim());
-  $('others').classList.toggle('hidden',G.mode==='simul');
+  $('others').classList.toggle('sim',sim());$('others').classList.toggle('c3',sim()&&n>6&&!!G.noOrd);$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim()&&!common());
+  $('others').classList.toggle('hidden',G.mode==='simul'||(sim()&&common()));
 }
 function alerts(left){
   const key=G.active+':'+G.players[G.active].turns+':'+G.roundN;
@@ -2833,7 +2849,7 @@ function alerts(left){
     if(G.mode==='bank'&&G.over==='out'){const p=G.players[G.active];p.out=true;if(G.players.filter(x=>!x.out).length<=1){finish();return}
       const i=nextIdx(G.active);if(i<0)endRound(Date.now());else goTo(i,{auto:true,bonus:false})}}
 }
-function loop(){if(screen!=='game')return;tradeLimit();draw(false);syncAwake();raf=requestAnimationFrame(loop)}
+function loop(){if(screen!=='game')return;tradeTimer();draw(false);syncAwake();raf=requestAnimationFrame(loop)}
 function startLoop(){show('game');draw(true);if(!raf)raf=requestAnimationFrame(loop);syncAwake()}
 
 /* ---------- inputs ---------- */
@@ -2868,7 +2884,7 @@ $('oOk').onclick=()=>{const now=Date.now();commit(now);pushHist(now);const o=G.o
 $('bAdminUndo').onclick=undo;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 $('bPass').addEventListener('pointerdown',e=>e.stopPropagation());
-$('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];passCur()};
+$('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];if(G.state==='simul')endTrade();else passCur()};
 $('bUndo').onclick=undo;
 $('bMenu').onclick=()=>{sheetResume=G.state==='run'||G.state==='simul'||G.state==='guide';if(sheetResume)setState('pause');$('sheet').classList.add('on')};
 const closeSheet=()=>{$('sheet').classList.remove('on');if(sheetResume)resume()};
@@ -2889,7 +2905,7 @@ function finish(rec){
   rankList($('eRank'),rec?rec.players:[],true);
   $('eSaved').textContent=rec?`Partie enregistrée le ${new Date(rec.end).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${new Date(rec.end).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}.`:'';
   $('eGame').textContent=gameOf(G.game).name;$('eTot').textContent=human(pl);
-  const cap=G.mode==='bank'?G.players.length*G.bankMs+G.adminMs:0;
+  const cap=G.trade?G.rounds*G.trade+G.bankMs+G.adminMs:G.mode==='bank'?G.players.length*G.bankMs+G.adminMs:0;
   $('eCmp').classList.toggle('hidden',!cap);$('eCmp').classList.toggle('over',pl>cap);
   $('eCmp').firstElementChild.style.width=cap?Math.min(100,pl/cap*100)+'%':'0';
   $('eL1').textContent=cap?`${Math.round(pl/cap*100)} % du maximum prévu`:'';$('eL2').textContent=cap?`max ${human(cap)}`:'';
@@ -2897,7 +2913,7 @@ function finish(rec){
   const stats=[[fmt(G.adminMs),'Temps admin'],[fmt(pl-G.adminMs),'Temps de jeu pur'],[String(G.roundN),'Manches'],[turns?fmt((pl-G.adminMs)/turns):'–','Moyenne par tour']];
   $('eStats').innerHTML=stats.map(([b,s],i)=>`<div class="stat" style="animation-delay:${i*35}ms"><b>${b}</b><span>${s}</span></div>`).join('');
   const mx=Math.max(1,...G.players.map(p=>p.used));
-  $('ePlayers').innerHTML=G.players.slice().sort((a,b)=>b.used-a.used).map((p,i)=>`<div class="pr2"><div class="l">${esc(p.name)}<span>${fmt(p.used)}</span></div><div class="track"><div class="bar" style="width:${Math.max(3,p.used/mx*100)}%;background:${p.c};animation-delay:${i*55}ms"></div></div><small>${p.turns} tour${p.turns>1?'s':''} · ${p.turns?fmt(p.used/p.turns):'–'} par tour${G.mode==='bank'?` · reste ${fmt(p.left)}`:''}${p.out?' · éliminé':''}</small></div>`).join('');
+  $('ePlayers').innerHTML=G.players.slice().sort((a,b)=>b.used-a.used).map((p,i)=>`<div class="pr2"><div class="l">${esc(p.name)}<span>${fmt(p.used)}</span></div><div class="track"><div class="bar" style="width:${Math.max(3,p.used/mx*100)}%;background:${p.c};animation-delay:${i*55}ms"></div></div><small>${G.noOrd?'hors Négoce':`${p.turns} tour${p.turns>1?'s':''} · ${p.turns?fmt(p.used/p.turns):'–'} par tour`}${G.mode==='bank'?` · reste ${fmt(p.left)}`:''}${p.out?' · éliminé':''}</small></div>`).join('');
 }
 
 /* ---------- fin de partie : feuilles de score ---------- */
