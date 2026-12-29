@@ -796,7 +796,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
 
 .time.bump,.who.bump{animation:bump .24s var(--spring)}
 .op{animation:rise .22s var(--ease) both}
-#vAdmin.on{animation:up .24s var(--ease)}
 #vPause.on{animation:fade .16s}#vPause.on .play{animation:zoom .24s var(--spring)}
 #vOrder.on,#vInit.on,.sheet.on{animation:fade .14s}
 .sheet.on>div{animation:sheetup .22s var(--ease)}
@@ -1093,8 +1092,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
   backdrop-filter:blur(22px);
   -webkit-backdrop-filter:blur(22px);
 }
-#vPause h1,#vAdmin h1,#vInit h1{font-size:32px;letter-spacing:-.03em}
-.veil p{margin:0;color:var(--mute);max-width:300px;font-size:14.5px}
+#vPause h1,.veil p{margin:0;color:var(--mute);max-width:300px;font-size:14.5px}
 .play{
   position:relative;
   width:116px;height:116px;border-radius:50%;
@@ -1143,32 +1141,14 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
   color:var(--ink);
 }
 
-/* Admin veil — crisp tactile porcelain contrast */
-#vAdmin{
-  background:linear-gradient(180deg,#f5f4f0 0%,#e9e7e0 100%);
-  color:#11131a;
-}
-#vAdmin p{color:inherit;opacity:.68}
-#vAdmin .time{color:#11131a;margin:4px 0}
-.pill{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:7px 14px;border-radius:99px;
-  background:#11131a;color:#f5f4f0;
-  font:700 12.5px/1 'Inter Tight';
-  letter-spacing:.05em;text-transform:uppercase;
-}
-.pill::before{
-  content:"";width:7px;height:7px;border-radius:50%;
-  background:var(--acc);
-}
-#vAdmin .cta{background:#11131a;color:#f5f4f0;box-shadow:0 10px 26px rgba(17,19,26,.22)}
-#vAdmin .cta.ghost{background:rgba(17,19,26,.09);border:1px solid rgba(17,19,26,.14);color:#11131a;box-shadow:none}
-#vAdmin .orow{background:rgba(17,19,26,.08);border-color:rgba(17,19,26,.1);color:#11131a}
-#vAdmin .orow small{color:#11131a;opacity:.55}
-#vAdmin .seg{background:rgba(17,19,26,.08);border-color:rgba(17,19,26,.1)}
-#vAdmin .seg button{color:#11131a;font-size:18px}
-#vAdmin .seg button[aria-pressed=true]{background:#11131a;color:#f5f4f0}
-#vAdmin .orow.drag{background:#fff;box-shadow:0 14px 32px rgba(0,0,0,.18)}
+
+#game:not(.simlay) .stage.adm .who{white-space:pre-line;max-width:min(48%,26vh);font-size:clamp(17px,5vw,20px);line-height:1.12;text-align:center;text-wrap:balance}
+#game.simlay .stage.adm .who{max-width:92%;font-size:19px}
+/* phases communes : réglages (ordre, nombre de tours) sous la tuile */
+#admP{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:4px 10px 0}
+#admP::-webkit-scrollbar{display:none}
+#admP h2{margin:12px 4px 8px}
+#admP .seg button{font-size:18px}
 
 /* CS Files : étapes guidées avec rappel des règles */
 #vGuide{display:none;flex:1;min-height:0;flex-direction:column;padding:12px 10px 0}
@@ -1897,6 +1877,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       </div>
     </div>
     <div class="others" id="others"></div>
+    <div id="admP" class="hidden">
+      <div id="aRndBox"><h2>Tours indiqués sur l'événement galactique</h2><div class="seg" id="aRnd"></div></div>
+      <div id="aPickBox"><h2 id="aPickT">Ordre de la manche suivante</h2><div class="olist" id="aPick"></div></div>
+    </div>
     <div id="vGuide">
       <div class="ghead"><div class="gtop"><span id="gdL"></span><b id="gdT"></b></div><h1 id="gdH"></h1><p id="gdP"></p></div>
       <div class="gbody" id="gdB"></div>
@@ -1914,22 +1898,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(
       <p>Toutes les horloges sont figées.</p>
       <button class="play" id="bPlay" aria-label="Reprendre"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg></button>
       <p id="pInfo"></p>
-    </div>
-
-    <div class="veil" id="vAdmin">
-      <span class="pill" id="aWhy">Temps admin</span>
-      <div class="time" id="aTime">0:00</div>
-      <ol class="steps" id="aSteps"></ol>
-      <p id="aTot"></p>
-      <div id="aPickBox" class="hidden" style="margin-top:12px;width:100%;max-width:340px">
-        <p id="aPickT" style="opacity:1;font-weight:700;margin-bottom:8px">Ordre de la manche suivante</p>
-        <div class="olist" id="aPick"></div>
-      </div>
-      <div id="aRndBox" class="hidden" style="margin-top:14px;width:100%;max-width:340px">
-        <p style="opacity:1;font-weight:700;margin-bottom:8px">Tours indiqués sur l'événement galactique</p>
-        <div class="seg" id="aRnd"></div>
-      </div>
-      <div class="vrow"><button class="cta ghost" id="bAdminUndo">Annuler</button><button class="cta" id="bAdminOut">Reprendre</button></div>
     </div>
 
     <div class="veil" id="vInit">
@@ -2480,6 +2448,7 @@ function startPhase(k){
   for(let guard=0;guard<40;guard++){
     if(k>=G.phases.length){lg({k:'manche',t:now-G.start,m:G.roundN});G.roundN++;k=0;if(G.roundN>G.rounds){G.roundN=G.rounds;if(G.cs){G.turnStart=now;G.turnOff=0;G.cs.end={camp:'meu',cause:'temps'}}openScore();return}}
     if(phaseOk(G.phases[k]))break;k++}
+  sharedAt=performance.now();
   G.ph=k;const d=G.phases[k];G.phAdmin=false;G.pick=false;if(d.rnd)G.evR=null;G.pc=0;G.trDone=0;G.players.forEach(p=>p.passed=false);
   if(d.t==='first'){G.askStart=1;G.firstPh=1;G.state='run';G.since=now;setState('init');return}
   if(d.t==='guide'){G.state='guide';G.gEl=0;G.gl=0;G.since=now;G.turnStart=now;G.turnOff=0;if(d.k!=='roles')vib([30,50,30]);save();draw(true);return}
@@ -2502,14 +2471,27 @@ const repsOf=d=>d&&d.reps?d.reps[G.players.length]||0:0;
 const common=()=>!!G.trade&&!!(phase()||{}).common;
 const tradeLeft=now=>G.trade-G.simEl-(G.state==='simul'?now-G.since:0);
 function endTrade(){if(G.state!=='simul'||!common())return;const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}
+/* temps communs (phases « admin », fin de manche, bouton Admin) : même tuile que le Négoce */
+const adm=()=>G.state==='admin'||(G.state==='pause'&&G.back==='admin');
+const shared=()=>G.state==='admin'||(G.state==='simul'&&common());
+/* toucher la tuile ou son bouton termine la phase ; les touches trop proches du début sont ignorées,
+   car plusieurs joueurs peuvent encore taper la fin de la phase précédente */
+let sharedAt=-1e9;
+function endShared(){if(!shared()||performance.now()-sharedAt<700)return;
+  if(G.state==='simul'){endTrade();return}
+  if(G.phAdmin){if(phase().rnd&&!G.evR){toast('Choisis le nombre de tours du cycle');return}const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}
+  else if(G.initAfter){G.initAfter=0;setState('init')}else resume()}
 function tradeTimer(){if(G.state!=='simul'||!common()||G.trDone)return;const left=tradeLeft(Date.now());
   const a=alerted['tr'+G.roundN]||(alerted['tr'+G.roundN]={});
   if(left<60000&&left>58000&&!a.m){a.m=1;beep(660,.12);vib(80)}
   if(left<10000&&left>8000&&!a.t){a.t=1;beep(880,.15);vib([80,60,80])}
   if(left>0)return;G.trDone=1;endTrade();beep(440,.5);vib([200,80,200])}
 function announce(t,sub){const a=$('ann');a.querySelector('b').textContent=t;a.querySelector('span').textContent=sub;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');vib([30,50,30]);beep(620,.18)}
-function resume(){setState(G.back||'run')}
-function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(G.state!=='run')return;
+function resume(){
+  /* pause prise pendant un temps commun : on y revient sans remettre son chrono à zéro */
+  if(G.state==='pause'&&G.back==='admin'){commit(Date.now());G.state='admin';G.back=G.padm;save();draw(true);return}
+  setState(G.back||'run')}
+function next(){const t=performance.now();if(t-lastTap<280)return;lastTap=t;if(shared()){endShared();return}if(G.state!=='run')return;
   if(G.mode==='simul'){goTo(G.active);return}
   const i=nextIdx(G.active);
   if(i<0){if(canPass()){passCur();return}goTo(G.active);return}
@@ -2542,9 +2524,11 @@ function undo(){
   if(G.state==='simul'){G.simEl+=charged;if(!common())G.players.forEach(q=>{if(!q.done&&!q.out){q.left-=charged;q.used+=charged}})}
   alerted={};vib([10,30,10]);toast('Action annulée');save();draw(true);
 }
-function setState(s,why){const now=Date.now();if(s===G.state&&s!=='admin')return;commit(now);closeSeg(now);
+function setState(s,why){const now=Date.now();if(s===G.state&&s!=='admin')return;commit(now);
+  if(s==='pause'&&G.state==='admin'){G.padm=G.back;G.back='admin';G.state='pause';save();draw(true);return}
+  closeSeg(now);
   if((s==='pause'||s==='admin')&&(G.state==='run'||G.state==='simul'||G.state==='guide'))G.back=G.state;
-  if(s==='admin'){G.adminSeg=0;G.why2=why||'Temps admin'}
+  if(s==='admin'){sharedAt=performance.now();G.adminSeg=0;G.why2=why||'Temps admin'}
   if(s==='run'||s==='simul')G.pick=false;
   G.state=s;save();draw(true)}
 
@@ -2747,42 +2731,42 @@ function draw(full){
     const gd=guiding();$('game').classList.toggle('guiding',gd);if(gd)renderGuide();
     $('bSolve').classList.toggle('hidden',!G.cs||!(phase()||{}).sol);
     $('vSolve').classList.toggle('on',G.state==='solve');if(G.state==='solve')renderSolve();
-    $('mOrder').classList.toggle('hidden',!!G.cs||!!G.noOrd);
+    $('mOrder').classList.toggle('hidden',!!G.cs||!!G.noOrd||adm());
     const col=G.mode==='simul'?'#f4f5f8':p.c;
     st.style.setProperty('--c',col);st.style.setProperty('--t',light(col)?'#08090c':'#ffffff');
     $('gWho').textContent=G.mode==='simul'?'Tous les joueurs':p.name;
     $('gRole').textContent=G.mode!=='simul'&&p.r&&p.r!==p.name&&!/^(Rouge|Bleu|Vert|Jaune|Blanc|Violet|Orange|Rose|Bleu ciel|Vert pomme)$/.test(p.r)?p.r:'';
     $('gHint').textContent=G.mode==='simul'?'Touchez pour lancer la manche suivante':'';
-    renderOthers();
     const hp=canPass();$('bPass').classList.toggle('hidden',!hp);st.classList.add('haspass');
     $('bUndo').disabled=!G.hist.length;
     $('vPause').classList.toggle('on',G.state==='pause'&&!G.ord);
-    $('vAdmin').classList.toggle('on',G.state==='admin');
     $('vInit').classList.toggle('on',G.state==='init');
     $('iTitle').textContent=G.askStart?'Qui commence ?':'Initiative';
     $('iChap').classList.toggle('hidden',!G.chaps||!!G.askStart);
     if(G.state==='init')$('iList').innerHTML=G.players.map((q,i)=>q.out?'':`<button class="orow" data-i="${i}" aria-pressed="${i===G.lead}"><i style="background:${q.c}"></i><b>${esc(q.name)}</b></button>`).join('');
-    $('aWhy').textContent=G.why2||'Temps admin';
-    $('aPickBox').classList.toggle('hidden',!G.pick);
-    if(G.pick)$('aPick').innerHTML=orderRows(roundOrder());
-    const rnd=G.state==='admin'&&G.phAdmin&&phase().rnd;$('aRndBox').classList.toggle('hidden',!rnd);
-    $('aPickT').textContent=rnd?'Ordre du tour de ce cycle':'Ordre de la manche suivante';
+    const A=adm(),rnd=A&&G.phAdmin&&phase().rnd,pick=A&&G.pick;
+    $('admP').classList.toggle('hidden',!rnd&&!pick);$('aPickBox').classList.toggle('hidden',!pick);$('aRndBox').classList.toggle('hidden',!rnd);
+    if(pick)$('aPick').innerHTML=orderRows(roundOrder());
+    $('aPickT').textContent=rnd?'Ordre du tour de ce cycle':G.phAdmin?'Ordre du tour':'Ordre de la manche suivante';
     if(rnd)$('aRnd').innerHTML=rnd[G.roundN].map(v=>`<button data-v="${v}" aria-pressed="${v===G.evR}">${v}</button>`).join('');
-    $('bAdminUndo').disabled=!G.hist.length;$('vOrder').classList.toggle('on',!!G.ord);if(G.ord)$('oList').innerHTML=orderRows(G.ord);
+    renderOthers();st.classList.toggle('adm',A);
+    $('bAdmin').disabled=A;$('gBank').classList.toggle('hidden',A);
+    $('vOrder').classList.toggle('on',!!G.ord);if(G.ord)$('oList').innerHTML=orderRows(G.ord);
     $('mRev').classList.toggle('hidden',G.game!=='libre');
     $('mTick').querySelector('span').textContent=G.mute?'Réactiver le tic-tac':'Couper le tic-tac';
     $('mTick').classList.toggle('hidden',!G.tick);
-    $('mRound').classList.toggle('hidden',G.round==='none'||G.mode==='simul');
+    $('mRound').classList.toggle('hidden',G.round==='none'||G.mode==='simul'||adm());
     $('mRound').querySelector('span').textContent=G.phases?'Passer à la phase suivante':G.chaps?'Fin du chapitre':'Terminer la manche maintenant';
-    const d=phase();$('aSteps').innerHTML='';
-    $('bAdminOut').textContent=G.phAdmin?'Phase suivante':'Reprendre';
+    const d=phase();
     if(sim()){const col='#22252e';st.style.setProperty('--c',col);st.style.setProperty('--t','#f4f5f8');$('gWho').textContent=d.n;$('gRole').textContent='';
       $('gHint').textContent=common()?'':'Chacun touche sa tuile quand il a fini';$('bPass').classList.toggle('hidden',!common())}
-    $('bPass').lastChild.textContent=sim()&&common()?'Terminer':'Passer';
+    if(A){st.style.setProperty('--c','#22252e');st.style.setProperty('--t','#f4f5f8');$('gWho').textContent=G.phAdmin?d.n.replace(' · ','\n'):(G.why2||'Temps admin').split(' · ')[0];$('gRole').textContent='';$('gHint').textContent='';$('bPass').classList.remove('hidden')}
+    $('bPass').lastChild.textContent=A&&!G.phAdmin?'Reprendre':A||(sim()&&common())?'Terminer':'Passer';
     $('pInfo').textContent=`Partie ${fmt(played(now))} · Admin ${fmt(G.adminMs)}`;
   }
   if(guiding()){$('gdT').textContent=fmt((G.gEl||0)+(G.state==='guide'?now-G.since:0));return}
   if(sim()){drawSim(now,full);return}
+  if(adm()){drawAdmin(now);return}
   st.classList.remove('simview');
   const tEl=turnEl(now);
   $('gTime').textContent=fmt(tEl);
@@ -2796,12 +2780,17 @@ function draw(full){
   const run=G.state==='run';
   st.classList.toggle('neg',left<0);st.classList.toggle('low',run&&left<60000&&left>=10000);st.classList.toggle('crit',run&&left<10000&&left>=0);
   $('gClock').textContent=`${fmt(played(now))} de partie`;
-  const adm=G.adminMs+(G.state==='admin'?now-G.since:0);
-  $('gAdm').textContent=`admin ${fmt(adm)}`;
-  if(G.state==='admin'){$('aTime').textContent=fmt(G.adminSeg+now-G.since);$('aTot').textContent=`Total admin de la partie : ${fmt(adm)}`}
+  $('gAdm').textContent=`admin ${fmt(G.adminMs)}`;
   if(run){alerts(left);ticktack(tEl)}
 }
 const sim=()=>G.state==='simul'||(G.state!=='run'&&G.back==='simul'&&G.state==='pause');
+function drawAdmin(now){
+  const st=$('stage'),live=G.state==='admin'?now-G.since:0;st.classList.remove('simview','neg','low','crit');
+  $('gTime').textContent=fmt(G.adminSeg+live);$('ring').style.strokeDashoffset=0;
+  const w=(G.why2||'').split(' · ').slice(1).join(' · '),l=G.phAdmin||!w?mLbl():G.per?w.replace(' terminée',''):w,sh='a'+l;
+  if($('gSub').dataset.k!==sh){$('gSub').dataset.k=sh;$('gSub').innerHTML=`<span>${esc(l)}</span><span>Temps admin</span>`;$('gSteps').textContent=''}
+  $('gClock').textContent=`${fmt(played(now))} de partie`;$('gAdm').textContent=`admin ${fmt(G.adminMs+live)}`;
+}
 function drawTrade(now){
   const left=tradeLeft(now),st=$('stage'),run=G.state==='simul';st.classList.remove('simview');
   $('gTime').textContent=fmt(left>0?Math.ceil(left/1000)*1000:left);$('gBank').textContent=left<0?'Temps dépassé':`sur ${fmt(G.trade)}`;
@@ -2835,8 +2824,8 @@ function renderOthers(){
     const tag=G.cs?`<em>${isMl(q)?'légiste':q.badge?'badge':'sans badge'}</em>`:q.passed?'<em>passé</em>':i===G.lead&&G.round!=='none'&&!G.noOrd?'<em>1er</em>':i===ni?'<em>suiv.</em>':'';
     return `<button style="--pc:${q.c};animation-delay:${idx*24}ms" class="op${i===ni?' nx':''}${q.out?' out':''}${q.passed||(G.cs&&!isMl(q)&&!q.badge)?' ps':''}" data-i="${i}"><i style="background:${q.c}"></i><div><b>${esc(q.name)}</b>${G.cs?'':`<span class="${v<0?'neg':''}">${fmt(v)}</span>`}${tag}</div></button>`}).join('');
   const m=sim()?n:n-1;$('others').style.setProperty('--cols',sim()?(n<=2?1:n>6&&G.noOrd?3:2):m<=3?m:Math.min(4,Math.ceil(m/2)));$('others').classList.toggle('compact',!sim()&&(m===3||m>4));
-  $('others').classList.toggle('sim',sim());$('others').classList.toggle('c3',sim()&&n>6&&!!G.noOrd);$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',sim()&&!common());
-  $('others').classList.toggle('hidden',G.mode==='simul'||(sim()&&common()));
+  $('others').classList.toggle('sim',sim());$('others').classList.toggle('c3',sim()&&n>6&&!!G.noOrd);$('game').classList.toggle('cs',!!G.cs);$('game').classList.toggle('simlay',(sim()&&!common())||(adm()&&!$('admP').classList.contains('hidden')));
+  $('others').classList.toggle('hidden',G.mode==='simul'||(sim()&&common())||adm());
 }
 function alerts(left){
   const key=G.active+':'+G.players[G.active].turns+':'+G.roundN;
@@ -2859,12 +2848,11 @@ $('stage').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.pre
 $('others').addEventListener('click',e=>{const b=e.target.closest('.op');if(b&&G.state==='simul'){simDone(+b.dataset.i);return}if(!b||G.state!=='run'||(phase()||{}).t==='solo')return;const i=+b.dataset.i;if(!alive(i))return;if(G.cs){toast('Chacun parle à son tour, dans le sens horaire');return}goTo(i,{manual:true})});
 $('bPause').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bPause').onclick=e=>{e.stopPropagation();setState('pause')};
-$('stage').addEventListener('pointerdown',e=>{if(G.state==='simul')e.stopImmediatePropagation()},true);
+$('stage').addEventListener('pointerdown',e=>{if(G.state==='simul'&&!common())e.stopImmediatePropagation()},true);
 $('bPlay').onclick=resume;
 $('vPause').addEventListener('click',e=>{if(e.target===$('vPause'))resume()});
 $('bAdmin').onclick=()=>{const now=Date.now();commit(now);pushHist(now);setState('admin','Temps admin')};
 $('aRnd').onclick=e=>{const b=e.target.closest('button');if(!b)return;G.evR=+b.dataset.v;vib(12);save();draw(true)};
-$('bAdminOut').onclick=()=>{if(G.phAdmin){if(phase().rnd&&!G.evR){toast('Choisis le nombre de tours du cycle');return}const now=Date.now();commit(now);pushHist(now);startPhase(G.ph+1)}else if(G.initAfter){G.initAfter=0;setState('init')}else resume()};
 /* Arcs : la manche est déjà close, on termine le chapitre depuis l'écran Initiative */
 $('iChap').onclick=()=>{if(G.state!=='init'||!G.chaps)return;const now=Date.now();commit(now);pushHist(now);G.roundN=Math.max(1,G.roundN-1);endChapter(now,true)};
 /* Arcs / Dune / Wonderland's War : qui a l'initiative ou commence */
@@ -2881,10 +2869,9 @@ $('mOrder').onclick=()=>{$('sheet').classList.remove('on');G.ord=roundOrder();dr
 sortable($('oList'),'.orow',(f,t)=>{moveArr(G.ord,f,t);$('oList').innerHTML=orderRows(G.ord)});
 $('oCancel').onclick=()=>{G.ord=null;draw(true);if(sheetResume)resume()};
 $('oOk').onclick=()=>{const now=Date.now();commit(now);pushHist(now);const o=G.ord;G.ord=null;applyOrder(o,false);toast('Nouvel ordre enregistré');save();draw(true);if(sheetResume)resume()};
-$('bAdminUndo').onclick=undo;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400)}
 $('bPass').addEventListener('pointerdown',e=>e.stopPropagation());
-$('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];if(G.state==='simul')endTrade();else passCur()};
+$('bPass').onclick=e=>{e.stopPropagation();const r=$('stage').getBoundingClientRect();tapXY=[e.clientX-r.left,e.clientY-r.top];if(shared())endShared();else passCur()};
 $('bUndo').onclick=undo;
 $('bMenu').onclick=()=>{sheetResume=G.state==='run'||G.state==='simul'||G.state==='guide';if(sheetResume)setState('pause');$('sheet').classList.add('on')};
 const closeSheet=()=>{$('sheet').classList.remove('on');if(sheetResume)resume()};
